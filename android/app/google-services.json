@@ -12,7 +12,20 @@
           "package_name": "com.example.colocapp_flutter"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "482959900591-bprom7e702vg207287koqpg733u44nro.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.colocapp_flutter",
+            "certificate_hash": "55f1b9f003f93cf168e7e8d5744b20725b15d0b0"
+          }
+        },
+        {
+          "client_id": "482959900591-d3mm374ctcbs5igosv9485cm71tln3af.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyClStx-6krf20lgL4Y_fNdDN4qjb7EEYMA"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "482959900591-d3mm374ctcbs5igosv9485cm71tln3af.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "482959900591-uuqbeeuudm8hq6fv975nniakfapq3ap9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.colocappFlutter"
+              }
+            }
+          ]
         }
       }
     }
