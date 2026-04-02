@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "482959900591",
+    "project_id": "colocapp-dfedf",
+    "storage_bucket": "colocapp-dfedf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:482959900591:android:5f3930a88f2e4e8336395a",
+        "android_client_info": {
+          "package_name": "com.example.colocapp_flutter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyClStx-6krf20lgL4Y_fNdDN4qjb7EEYMA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
