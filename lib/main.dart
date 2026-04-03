@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'providers/auth_provider.dart';
-import 'providers/tasks_provider.dart';
-import 'providers/expenses_provider.dart';
+import 'controllers/auth_controller.dart';
+import 'controllers/tasks_controller.dart';
+import 'controllers/expenses_controller.dart';
 import 'views/home/splash_screen.dart';
 
 import 'firebase_options.dart';
@@ -28,7 +28,7 @@ void main() async {
 }
 
 class ColocApp extends StatelessWidget {
-  const ColocApp({Key? key}) : super(key: key);
+  const ColocApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class ColocApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF6366F1), // Primary Indigo
           secondary: const Color(0xFFF97316), // Secondary Orange
-          background: const Color(0xFFF8FAFC), // Slate 50
+          surface: const Color(0xFFF8FAFC), // Slate 50
         ),
         useMaterial3: true,
       ),

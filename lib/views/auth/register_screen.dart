@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../providers/auth_provider.dart';
-import '../../widgets/gradient_button.dart';
+import '../../controllers/auth_controller.dart';
+import '../widgets/gradient_button.dart';
 import '../home/dashboard_screen.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({Key? key}) : super(key: key);
+  const RegisterScreen({super.key});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  // ✅ Add controllers
+  // Add controllers
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -26,7 +26,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  // ✅ Email/password register
+  // Email/password register
   void _register() async {
     final auth = Provider.of<AuthProvider>(context, listen: false);
 
@@ -59,7 +59,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  // ✅ Google register (same flow as login)
+  // Google register (same flow as login)
   void _registerWithGoogle() async {
     final auth = Provider.of<AuthProvider>(context, listen: false);
     bool success = await auth.signInWithGoogle();
@@ -110,7 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 48),
 
-              // ✅ Pass controllers to fields
+              // Pass controllers to fields
               _buildField(
                 "Nom complet",
                 "Jean Dupont",
@@ -135,7 +135,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               const SizedBox(height: 48),
 
-              // ✅ Show loading or buttons
+              // Show loading or buttons
               isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : Column(
@@ -146,7 +146,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // ✅ Google button
+                        //  Google button
                         OutlinedButton.icon(
                           icon: Image.network(
                             'https://www.google.com/favicon.ico',
@@ -194,7 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  // ✅ Updated to accept controller
+  // Updated to accept controller
   Widget _buildField(
     String label,
     String hint,

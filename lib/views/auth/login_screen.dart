@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../providers/auth_provider.dart';
-import '../../widgets/gradient_button.dart';
+import '../../controllers/auth_controller.dart';
+import '../widgets/gradient_button.dart';
 import '../home/dashboard_screen.dart';
 import 'register_screen.dart'; // ✅ add this for "Créer un compte"
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();

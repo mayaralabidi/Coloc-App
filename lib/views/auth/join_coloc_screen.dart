@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../widgets/gradient_button.dart';
+import '../widgets/gradient_button.dart';
 
 class JoinColocScreen extends StatelessWidget {
-  const JoinColocScreen({Key? key}) : super(key: key);
+  const JoinColocScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

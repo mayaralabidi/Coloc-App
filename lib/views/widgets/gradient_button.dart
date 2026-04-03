@@ -6,11 +6,11 @@ class GradientButton extends StatelessWidget {
   final IconData? icon;
 
   const GradientButton({
-    Key? key,
+    super.key,
     required this.text,
     required this.onPressed,
     this.icon,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +25,12 @@ class GradientButton extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFF97316).withOpacity(0.5),
+            color: const Color(0xFFF97316).withValues(alpha: 0.5),
             offset: const Offset(0, 12),
             blurRadius: 40,
           ),
           BoxShadow(
-            color: const Color(0xFFF97316).withOpacity(0.3),
+            color: const Color(0xFFF97316).withValues(alpha: 0.3),
             offset: const Offset(0, 4),
             blurRadius: 16,
           ),

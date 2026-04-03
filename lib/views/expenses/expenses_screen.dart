@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../providers/expenses_provider.dart';
+import '../../controllers/expenses_controller.dart';
 import 'new_expense_screen.dart';
 
 class ExpensesScreen extends StatefulWidget {
-  const ExpensesScreen({Key? key}) : super(key: key);
+  const ExpensesScreen({super.key});
 
   @override
   State<ExpensesScreen> createState() => _ExpensesScreenState();
@@ -46,7 +46,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     contentPadding: const EdgeInsets.all(16),
                     leading: Container(
                       padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: const Color(0xFFF97316).withOpacity(0.1), shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: const Color(0xFFF97316).withValues(alpha: 0.1), shape: BoxShape.circle),
                       child: const Icon(Icons.receipt_long, color: Color(0xFFF97316)),
                     ),
                     title: Text(expense.title, style: const TextStyle(fontWeight: FontWeight.bold)),

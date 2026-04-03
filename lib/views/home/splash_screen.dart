@@ -1,12 +1,12 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../widgets/gradient_button.dart';
-import '../../widgets/glass_card.dart';
+import '../widgets/gradient_button.dart';
+import '../widgets/glass_card.dart';
 import '../auth/login_screen.dart';
 import '../auth/register_screen.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({Key? key}) : super(key: key);
+  const SplashScreen({super.key});
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -78,7 +78,7 @@ class _SplashScreenState extends State<SplashScreen>
               height: 320,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFA78BFA).withOpacity(0.25),
+                color: const Color(0xFFA78BFA).withValues(alpha: 0.25),
               ),
             ),
           ),
@@ -90,7 +90,7 @@ class _SplashScreenState extends State<SplashScreen>
               height: 280,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF6366F1).withOpacity(0.3),
+                color: const Color(0xFF6366F1).withValues(alpha: 0.3),
               ),
             ),
           ),
@@ -122,7 +122,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
               ),
             );
-          }).toList(),
+          }),
 
           // Main Illustration Area
           AnimatedPositioned(
@@ -142,12 +142,12 @@ class _SplashScreenState extends State<SplashScreen>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha: 0.3),
                         width: 3,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.4),
+                          color: Colors.black.withValues(alpha: 0.4),
                           blurRadius: 64,
                           offset: const Offset(0, 24),
                         ),
@@ -175,7 +175,7 @@ class _SplashScreenState extends State<SplashScreen>
                             "Loyer partagé",
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -206,7 +206,7 @@ class _SplashScreenState extends State<SplashScreen>
                             "Tâches ✅",
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -216,7 +216,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 width: 48,
                                 height: 6,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
+                                  color: Colors.white.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(3),
                                 ),
                                 child: Align(
@@ -284,14 +284,14 @@ class _SplashScreenState extends State<SplashScreen>
                     TextSpan(
                       text: "La vie en colocation, ",
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.8),
+                        color: Colors.white.withValues(alpha: 0.8),
                         fontSize: 17,
                       ),
                       children: [
                         TextSpan(
                           text: "simplifiée",
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.95),
+                            color: Colors.white.withValues(alpha: 0.95),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -312,16 +312,16 @@ class _SplashScreenState extends State<SplashScreen>
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.12),
+                            color: Colors.white.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(100),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.2),
+                              color: Colors.white.withValues(alpha: 0.2),
                             ),
                           ),
                           child: Text(
                             pill,
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
@@ -372,14 +372,14 @@ class _SplashScreenState extends State<SplashScreen>
                       TextSpan(
                         text: "Déjà un compte ? ",
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.6),
+                          color: Colors.white.withValues(alpha: 0.6),
                           fontSize: 14,
                         ),
                         children: [
                           TextSpan(
                             text: "Se connecter",
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.95),
+                              color: Colors.white.withValues(alpha: 0.95),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

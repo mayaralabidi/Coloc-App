@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../widgets/gradient_button.dart';
+import '../widgets/gradient_button.dart';
 
 class NewExpenseScreen extends StatelessWidget {
-  const NewExpenseScreen({Key? key}) : super(key: key);
+  const NewExpenseScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

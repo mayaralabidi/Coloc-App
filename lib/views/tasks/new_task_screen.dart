@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../widgets/gradient_button.dart';
+import '../widgets/gradient_button.dart';
 
 class NewTaskScreen extends StatelessWidget {
-  const NewTaskScreen({Key? key}) : super(key: key);
+  const NewTaskScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

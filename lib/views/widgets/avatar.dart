@@ -6,17 +6,17 @@ class Avatar extends StatelessWidget {
   final String placeholder;
 
   const Avatar({
-    Key? key,
+    super.key,
     this.imageUrl,
     this.radius = 24.0,
     required this.placeholder,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radius,
-      backgroundColor: Colors.indigo.withOpacity(0.2),
+      backgroundColor: Colors.indigo.withValues(alpha: 0.2),
       backgroundImage: imageUrl != null ? NetworkImage(imageUrl!) : null,
       child: imageUrl == null
           ? Text(

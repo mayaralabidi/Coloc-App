@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class NotificationsScreen extends StatelessWidget {
-  const NotificationsScreen({Key? key}) : super(key: key);
+  const NotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +23,7 @@ class NotificationsScreen extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: Colors.grey.shade200)),
             child: ListTile(
               leading: CircleAvatar(
-                backgroundColor: index.isEven ? const Color(0xFFF97316).withOpacity(0.1) : const Color(0xFF6366F1).withOpacity(0.1),
+                backgroundColor: index.isEven ? const Color(0xFFF97316).withValues(alpha: 0.1) : const Color(0xFF6366F1).withValues(alpha: 0.1),
                 child: Icon(index.isEven ? Icons.receipt_long : Icons.assignment_turned_in, color: index.isEven ? const Color(0xFFF97316) : const Color(0xFF6366F1)),
               ),
               title: const Text("Nouvelle dépense ajoutée", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
