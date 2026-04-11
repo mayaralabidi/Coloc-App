@@ -1,75 +1,103 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart'; // ajouter
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../models/user_model.dart';
 
 class AuthService {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn(); // ajouter
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
 
-  UserModel? _userFromFirebase(User? user) {
-    if (user == null) return null;
+  // ── Fetch full user doc from Firestore ──────────────────────────────────
+  Future<UserModel?> _fetchUserDoc(User? firebaseUser) async {
+    if (firebaseUser == null) return null;
+    final doc = await _db.collection('users').doc(firebaseUser.uid).get();
+    if (doc.exists) {
+      return UserModel.fromFirestore(doc);
+    }
+    // Fallback: user doc not yet created (e.g. first Google sign-in)
     return UserModel(
-      id: user.uid,
-      name: user.displayName ?? "Utilisateur",
-      email: user.email ?? "",
-      avatarUrl: user.photoURL,
+      id: firebaseUser.uid,
+      name: firebaseUser.displayName ?? 'Utilisateur',
+      email: firebaseUser.email ?? '',
+      avatarUrl: firebaseUser.photoURL,
     );
   }
 
+  // ── Auth state stream (returns Firestore-enriched UserModel) ────────────
   Stream<UserModel?> get authStateChanges {
-    return _firebaseAuth.authStateChanges().map(_userFromFirebase);
+    return _firebaseAuth.authStateChanges().asyncMap(_fetchUserDoc);
   }
 
+  // ── Email/password login ─────────────────────────────────────────────────
   Future<UserModel?> login(String email, String password) async {
-    try {
-      final credential = await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      return _userFromFirebase(credential.user);
-    } catch (e) {
-      rethrow;
-    }
+    final credential = await _firebaseAuth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    return _fetchUserDoc(credential.user);
   }
 
-  // ✅ NOUVEAU
+  // ── Google sign-in ───────────────────────────────────────────────────────
   Future<UserModel?> signInWithGoogle() async {
-    try {
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) return null; // annulé par l'utilisateur
+    final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+    if (googleUser == null) return null;
 
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+    final GoogleSignInAuthentication googleAuth =
+        await googleUser.authentication;
 
-      final credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
+    final credential = GoogleAuthProvider.credential(
+      accessToken: googleAuth.accessToken,
+      idToken: googleAuth.idToken,
+    );
+
+    final userCredential =
+        await _firebaseAuth.signInWithCredential(credential);
+    final firebaseUser = userCredential.user;
+
+    if (firebaseUser == null) return null;
+
+    // If new Google user: create Firestore doc
+    final doc = await _db.collection('users').doc(firebaseUser.uid).get();
+    if (!doc.exists) {
+      final newUser = UserModel(
+        id: firebaseUser.uid,
+        name: firebaseUser.displayName ?? 'Utilisateur',
+        email: firebaseUser.email ?? '',
+        avatarUrl: firebaseUser.photoURL,
       );
-
-      final userCredential = await _firebaseAuth.signInWithCredential(
-        credential,
-      );
-      return _userFromFirebase(userCredential.user);
-    } catch (e) {
-      rethrow;
+      await _db.collection('users').doc(firebaseUser.uid).set(newUser.toMap());
+      return newUser;
     }
+
+    return UserModel.fromFirestore(doc);
   }
 
+  // ── Email/password register ──────────────────────────────────────────────
   Future<UserModel?> register(
     String name,
     String email,
     String password,
   ) async {
-    try {
-      final credential = await _firebaseAuth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      await credential.user?.updateDisplayName(name);
-      return _userFromFirebase(credential.user);
-    } catch (e) {
-      rethrow;
-    }
+    final credential = await _firebaseAuth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    await credential.user?.updateDisplayName(name);
+
+    final firebaseUser = credential.user;
+    if (firebaseUser == null) return null;
+
+    // Create user document in Firestore
+    final newUser = UserModel(
+      id: firebaseUser.uid,
+      name: name,
+      email: email,
+      avatarUrl: firebaseUser.photoURL,
+    );
+    await _db.collection('users').doc(firebaseUser.uid).set(newUser.toMap());
+
+    return newUser;
   }
 
   Future<void> resetPassword(String email) async {
@@ -77,7 +105,7 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    await _googleSignIn.signOut(); // ajouter
+    await _googleSignIn.signOut();
     await _firebaseAuth.signOut();
   }
 }

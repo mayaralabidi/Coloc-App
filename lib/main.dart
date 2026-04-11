@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'controllers/auth_controller.dart';
 import 'controllers/tasks_controller.dart';
 import 'controllers/expenses_controller.dart';
+import 'controllers/colocation_controller.dart';
 import 'views/home/splash_screen.dart';
 
 import 'firebase_options.dart';
@@ -21,6 +22,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => TasksProvider()),
         ChangeNotifierProvider(create: (_) => ExpensesProvider()),
+        ChangeNotifierProvider(create: (_) => ColocationProvider()),
       ],
       child: const ColocApp(),
     ),

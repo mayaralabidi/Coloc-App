@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../controllers/auth_controller.dart';
+import '../../controllers/colocation_controller.dart';
+import 'admin_screen.dart';
+import 'members_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final isAdmin = auth.isAdmin;
+    final hasColoc = auth.hasColoc;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        title: const Text("Paramètres", style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Paramètres',
+          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+        ),
         backgroundColor: Colors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black87),
@@ -16,22 +28,83 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _buildSectionHeader("Compte"),
-          _buildListTile(Icons.person_outline, "Mon profil"),
-          _buildListTile(Icons.notifications_none, "Préférences de notification"),
+          // ── Compte ────────────────────────────────────────────────────
+          _buildSectionHeader('Compte'),
+          _buildListTile(
+            context,
+            Icons.person_outline,
+            'Mon profil',
+            onTap: () {},
+          ),
+          _buildListTile(
+            context,
+            Icons.notifications_none,
+            'Préférences de notification',
+            onTap: () {},
+          ),
+
           const SizedBox(height: 24),
-          _buildSectionHeader("Colocation"),
-          _buildListTile(Icons.group_outlined, "Membres de la colocation"),
-          _buildListTile(Icons.home_outlined, "Détails de l'appartement"),
-          _buildListTile(Icons.admin_panel_settings_outlined, "Administration", textColor: const Color(0xFF6366F1), iconColor: const Color(0xFF6366F1)),
+
+          // ── Colocation ──────────────────────────────────────────────
+          _buildSectionHeader('Colocation'),
+          _buildListTile(
+            context,
+            Icons.group_outlined,
+            'Membres de la colocation',
+            onTap: hasColoc
+                ? () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const MembersScreen()),
+                    )
+                : null,
+          ),
+          _buildListTile(
+            context,
+            Icons.home_outlined,
+            'Détails de l\'appartement',
+            onTap: () {},
+          ),
+
+          // Admin-only tile
+          if (isAdmin)
+            _buildListTile(
+              context,
+              Icons.admin_panel_settings_outlined,
+              'Administration',
+              textColor: const Color(0xFF6366F1),
+              iconColor: const Color(0xFF6366F1),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminScreen()),
+              ),
+            ),
+
           const SizedBox(height: 24),
-          _buildSectionHeader("Général"),
-          _buildListTile(Icons.help_outline, "Aide & Support"),
-          _buildListTile(Icons.info_outline, "À propos de Coloc'App"),
+
+          // ── Général ──────────────────────────────────────────────────
+          _buildSectionHeader('Général'),
+          _buildListTile(context, Icons.help_outline, 'Aide & Support',
+              onTap: () {}),
+          _buildListTile(context, Icons.info_outline, 'À propos de Coloc\'App',
+              onTap: () {}),
+
           const SizedBox(height: 32),
+
+          // Logout
           TextButton(
-            onPressed: () {},
-            child: const Text("Déconnexion", style: TextStyle(color: Colors.red, fontSize: 16)),
+            onPressed: () async {
+              final auth = context.read<AuthProvider>();
+              final colocProvider = context.read<ColocationProvider>();
+              final navigator = Navigator.of(context);
+              await auth.logout();
+              colocProvider.clear();
+              navigator.popUntil((route) => route.isFirst);
+            },
+            child: const Text(
+              'Déconnexion',
+              style: TextStyle(color: Colors.red, fontSize: 16),
+            ),
           ),
         ],
       ),
@@ -43,20 +116,40 @@ class SettingsScreen extends StatelessWidget {
       padding: const EdgeInsets.only(left: 16, bottom: 8, top: 8),
       child: Text(
         title.toUpperCase(),
-        style: TextStyle(color: Colors.grey.shade500, fontSize: 12, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          color: Colors.grey.shade500,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
 
-  Widget _buildListTile(IconData icon, String title, {Color textColor = Colors.black87, Color iconColor = Colors.black54}) {
+  Widget _buildListTile(
+    BuildContext context,
+    IconData icon,
+    String title, {
+    Color textColor = Colors.black87,
+    Color iconColor = Colors.black54,
+    VoidCallback? onTap,
+  }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: ListTile(
-        leading: Icon(icon, color: iconColor),
-        title: Text(title, style: TextStyle(color: textColor, fontWeight: FontWeight.w500)),
+        leading: Icon(icon, color: onTap != null ? iconColor : Colors.grey.shade300),
+        title: Text(
+          title,
+          style: TextStyle(
+            color: onTap != null ? textColor : Colors.grey.shade400,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         trailing: const Icon(Icons.chevron_right, color: Colors.grey),
-        onTap: () {},
+        onTap: onTap,
       ),
     );
   }

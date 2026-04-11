@@ -8,7 +8,7 @@ class AuthProvider with ChangeNotifier {
   bool _isLoading = false;
 
   AuthProvider() {
-    // Listen to Firebase Auth state changes
+    // Listen to Firebase Auth state changes (now Firestore-enriched)
     _authService.authStateChanges.listen((user) {
       _currentUser = user;
       notifyListeners();
@@ -18,12 +18,16 @@ class AuthProvider with ChangeNotifier {
   UserModel? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
   bool get isLoading => _isLoading;
+  bool get isAdmin => _currentUser?.isAdmin ?? false;
+  bool get hasColoc => _currentUser?.hasColoc ?? false;
+  String? get colocId => _currentUser?.colocId;
 
   Future<bool> signInWithGoogle() async {
     _isLoading = true;
     notifyListeners();
     try {
       final user = await _authService.signInWithGoogle();
+      _currentUser = user;
       _isLoading = false;
       notifyListeners();
       return user != null;
@@ -42,26 +46,11 @@ class AuthProvider with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await _authService.login(email, password);
-      // currentUser will be updated via authStateChanges stream
+      final user = await _authService.login(email, password);
+      _currentUser = user;
       _isLoading = false;
       notifyListeners();
-      return true;
-    } catch (e) {
-      _isLoading = false;
-      notifyListeners();
-      return false; // Show error in UI
-    }
-  }
-
-  Future<bool> register(String name, String email, String password) async {
-    _isLoading = true;
-    notifyListeners();
-    try {
-      await _authService.register(name, email, password);
-      _isLoading = false;
-      notifyListeners();
-      return true;
+      return user != null;
     } catch (e) {
       _isLoading = false;
       notifyListeners();
@@ -69,8 +58,32 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<bool> register(String name, String email, String password) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      final user = await _authService.register(name, email, password);
+      _currentUser = user;
+      _isLoading = false;
+      notifyListeners();
+      return user != null;
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Called after the user creates/joins a coloc so the in-memory user
+  /// reflects the new role & colocId without an extra Firestore read.
+  void refreshUser(UserModel updatedUser) {
+    _currentUser = updatedUser;
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     await _authService.logout();
-    // currentUser will be nulled via authStateChanges stream
+    _currentUser = null;
+    notifyListeners();
   }
 }
