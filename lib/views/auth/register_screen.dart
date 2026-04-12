@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
 import '../widgets/gradient_button.dart';
-import 'coloc_setup_screen.dart';
 import 'login_screen.dart';
+import '../../main.dart'; // To access AuthWrapper
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -46,9 +46,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
 
     if (success && mounted) {
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const ColocSetupScreen()),
+        MaterialPageRoute(builder: (_) => const AuthWrapper()),
+        (route) => false,
       );
     } else {
       if (mounted) {
@@ -64,9 +65,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final auth = Provider.of<AuthProvider>(context, listen: false);
     bool success = await auth.signInWithGoogle();
     if (success && mounted) {
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const ColocSetupScreen()),
+        MaterialPageRoute(builder: (_) => const AuthWrapper()),
+        (route) => false,
       );
     } else {
       if (mounted) {

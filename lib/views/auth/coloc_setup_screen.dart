@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/colocation_controller.dart';
 import '../home/dashboard_screen.dart';
+import '../../main.dart';
 
 class ColocSetupScreen extends StatefulWidget {
   const ColocSetupScreen({super.key});
@@ -110,25 +111,48 @@ class _ColocSetupScreenState extends State<ColocSetupScreen> {
               // ── Header ─────────────────────────────────────────────────
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-                child: Column(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Trouvez votre coloc\'',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                        height: 1.15,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Trouvez votre coloc\'',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w900,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Créez une nouvelle colocation ou rejoignez-\nen une existante',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.82),
+                            fontSize: 14,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Créez une nouvelle colocation ou rejoignez-\nen une existante',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.82),
-                        fontSize: 14,
-                        height: 1.4,
+                    TextButton.icon(
+                      onPressed: () async {
+                        await context.read<AuthProvider>().logout();
+                        if (context.mounted) {
+                          Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(builder: (_) => const AuthWrapper()),
+                            (route) => false,
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.logout, color: Colors.white70, size: 20),
+                      label: const Text(
+                        'Quitter',
+                        style: TextStyle(color: Colors.white70),
                       ),
                     ),
                   ],
@@ -159,6 +183,18 @@ class _ColocSetupScreenState extends State<ColocSetupScreen> {
                             color: Colors.white,
                             strokeWidth: 2,
                           ),
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        height: 180,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Center(
+                          child: Icon(Icons.people, color: Colors.white, size: 40),
                         ),
                       );
                     },

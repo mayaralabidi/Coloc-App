@@ -18,7 +18,7 @@ class UserModel {
   });
 
   bool get isAdmin => role == 'admin';
-  bool get hasColoc => colocId != null && colocId!.isNotEmpty;
+  bool get hasColoc => colocId != null && colocId != 'null' && colocId!.trim().isNotEmpty;
 
   factory UserModel.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
 import '../widgets/gradient_button.dart';
-import '../home/dashboard_screen.dart';
-import 'register_screen.dart'; // ✅ add this for "Créer un compte"
+import 'register_screen.dart'; 
+import '../../main.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,7 +15,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true; // ✅ add this
+  bool _obscurePassword = true; 
 
   @override
   void dispose() {
@@ -31,9 +31,10 @@ class _LoginScreenState extends State<LoginScreen> {
       _passwordController.text,
     );
     if (success && mounted) {
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const DashboardScreen()),
+        MaterialPageRoute(builder: (_) => const AuthWrapper()),
+        (route) => false,
       );
     } else {
       if (mounted) {
@@ -48,9 +49,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = Provider.of<AuthProvider>(context, listen: false);
     bool success = await auth.signInWithGoogle();
     if (success && mounted) {
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const DashboardScreen()),
+        MaterialPageRoute(builder: (_) => const AuthWrapper()),
+        (route) => false,
       );
     } else {
       if (mounted) {
