@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dashboard_screen.dart';
+import '../tasks/tasks_screen.dart';
+import '../tasks/add_task_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -13,7 +15,7 @@ class _MainShellState extends State<MainShell> {
 
   final List<Widget> _screens = [
     const DashboardScreen(),
-    const Scaffold(body: Center(child: Text("Tâches (Coming soon)"))),
+    const TasksScreen(),
     const Scaffold(body: Center(child: Text("Agenda (Coming soon)"))),
     const Scaffold(body: Center(child: Text("Docs (Coming soon)"))),
   ];
@@ -27,7 +29,10 @@ class _MainShellState extends State<MainShell> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          // TODO: Add action
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AddTaskScreen()),
+          );
         },
         backgroundColor: const Color(0xFFF97316), // Orange
         foregroundColor: Colors.white,

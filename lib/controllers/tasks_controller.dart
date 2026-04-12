@@ -36,6 +36,8 @@ class TasksProvider with ChangeNotifier {
         isCompleted: !oldTask.isCompleted,
         assignedToId: oldTask.assignedToId,
         dueDate: oldTask.dueDate,
+        category: oldTask.category,
+        colocId: oldTask.colocId,
       );
       notifyListeners();
     }
