@@ -8,6 +8,7 @@ import 'controllers/expenses_controller.dart';
 import 'controllers/colocation_controller.dart';
 import 'views/home/splash_screen.dart';
 import 'views/home/dashboard_screen.dart';
+import 'views/home/main_shell.dart';
 import 'views/auth/coloc_setup_screen.dart';
 
 import 'firebase_options.dart';
@@ -70,29 +71,7 @@ class AuthWrapper extends StatelessWidget {
       return const ColocSetupScreen();
     }
     
-    // 3. Authenticated and has Coloc -> Dashboard
-    // Temporary debug screen to see WHY it's routing to dashboard
-    return Scaffold(
-      appBar: AppBar(title: const Text('DEBUG ROUTING')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('AuthWrapper decided to route to Dashboard!'),
-            Text('isAuthenticated: ${auth.isAuthenticated}'),
-            Text('hasColoc: ${auth.hasColoc}'),
-            Text('colocId: "${auth.colocId}"'),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const DashboardScreen()),
-                );
-              },
-              child: const Text('Continue to Dashboard'),
-            )
-          ],
-        ),
-      ),
-    );
+    // 3. Authenticated and has Coloc -> Dashboard (via MainShell)
+    return const MainShell();
   }
 }
