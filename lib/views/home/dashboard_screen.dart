@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/colocation_controller.dart';
 import '../settings/settings_screen.dart';
+import '../expenses/expenses_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -162,7 +163,14 @@ class DashboardScreen extends StatelessWidget {
                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                  children: [
                     _buildStatCard(Icons.check_circle_outline, const Color(0xFF8B5CF6), '3', 'Tâches', valueColor: const Color(0xFFF97316)),
-                    _buildStatCard(Icons.attach_money, const Color(0xFF8B5CF6), '€245', 'Dépenses', valueColor: const Color(0xFFF97316)),
+                    _buildStatCard(
+                      Icons.attach_money, 
+                      const Color(0xFF8B5CF6), 
+                      '€245', 
+                      'Dépenses', 
+                      valueColor: const Color(0xFFF97316),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpensesScreen())),
+                    ),
                     _buildStatCard(Icons.shopping_cart_outlined, const Color(0xFF8B5CF6), '5/12', 'Courses', valueColor: const Color(0xFFF97316)),
                     _buildStatCard(Icons.chat_bubble_outline, const Color(0xFF8B5CF6), '12', 'Messages', valueColor: const Color(0xFFF97316)),
                  ],
@@ -215,46 +223,50 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard(IconData icon, Color iconColor, String value, String label, {Color? valueColor}) {
-    return Container(
-      width: 80,
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 15,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
-              shape: BoxShape.circle,
+  Widget _buildStatCard(IconData icon, Color iconColor, String value, String label, {Color? valueColor, VoidCallback? onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: 80,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 15,
+              offset: const Offset(0, 4),
+            )
+          ],
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: iconColor.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: iconColor, size: 22),
             ),
-            child: Icon(icon, color: iconColor, size: 22),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: valueColor ?? const Color(0xFF1E293B),
+            const SizedBox(height: 16),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: valueColor ?? const Color(0xFF1E293B),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
     );
   }

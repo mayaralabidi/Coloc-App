@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../controllers/auth_controller.dart';
+import '../../controllers/colocation_controller.dart';
 import 'dashboard_screen.dart';
 import '../tasks/tasks_screen.dart';
 import '../tasks/add_task_screen.dart';
@@ -12,6 +15,17 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auth = context.read<AuthProvider>();
+      if (auth.currentUser?.colocId != null) {
+        context.read<ColocationProvider>().loadColocation(auth.currentUser!.colocId!);
+      }
+    });
+  }
 
   final List<Widget> _screens = [
     const DashboardScreen(),

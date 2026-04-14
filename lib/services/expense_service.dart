@@ -1,25 +1,33 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/expense_model.dart';
 
 class ExpenseService {
-  Future<List<ExpenseModel>> fetchExpenses() async {
-    await Future.delayed(const Duration(seconds: 1));
-    return [
-      ExpenseModel(
-        id: "e1",
-        title: "Courses de la semaine",
-        amount: 85.50,
-        paidById: "u1",
-        splitWithIds: ["u1", "u2", "u3", "u4"],
-        date: DateTime.now().subtract(const Duration(days: 1)),
-      ),
-      ExpenseModel(
-        id: "e2",
-        title: "Facture Internet",
-        amount: 29.99,
-        paidById: "u2",
-        splitWithIds: ["u1", "u2", "u3", "u4"],
-        date: DateTime.now().subtract(const Duration(days: 3)),
-      ),
-    ];
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  // ── Stream of expenses for a colocation ─────────────────────────────────
+  Stream<List<ExpenseModel>> getExpensesStream(String colocId) {
+    return _db
+        .collection('expenses')
+        .where('colocId', isEqualTo: colocId)
+        .orderBy('date', descending: true)
+        .snapshots()
+        .map((snap) =>
+            snap.docs.map((doc) => ExpenseModel.fromFirestore(doc)).toList());
+  }
+
+  // ── Create a new expense ────────────────────────────────────────────────
+  Future<void> createExpense(ExpenseModel expense) async {
+    await _db.collection('expenses').doc().set(expense.toMap());
+  }
+
+  // ── Fetch expenses (legacy/one-time) ───────────────────────────────────
+  Future<List<ExpenseModel>> fetchExpenses(String colocId) async {
+    final query = await _db
+        .collection('expenses')
+        .where('colocId', isEqualTo: colocId)
+        .orderBy('date', descending: true)
+        .get();
+    
+    return query.docs.map((doc) => ExpenseModel.fromFirestore(doc)).toList();
   }
 }
