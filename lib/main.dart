@@ -6,6 +6,7 @@ import 'controllers/auth_controller.dart';
 import 'controllers/tasks_controller.dart';
 import 'controllers/expenses_controller.dart';
 import 'controllers/colocation_controller.dart';
+import 'controllers/document_controller.dart';
 import 'views/home/splash_screen.dart';
 import 'views/home/dashboard_screen.dart';
 import 'views/home/main_shell.dart';
@@ -26,6 +27,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => TasksProvider()),
         ChangeNotifierProvider(create: (_) => ExpensesProvider()),
         ChangeNotifierProvider(create: (_) => ColocationProvider()),
+        ChangeNotifierProvider(create: (_) => DocumentProvider()),
       ],
       child: const ColocApp(),
     ),

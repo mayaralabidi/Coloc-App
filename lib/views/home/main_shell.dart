@@ -5,6 +5,8 @@ import '../../controllers/colocation_controller.dart';
 import 'dashboard_screen.dart';
 import '../tasks/tasks_screen.dart';
 import '../tasks/add_task_screen.dart';
+import '../docs/documents_screen.dart';
+import '../expenses/add_expense_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -15,6 +17,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
+  final GlobalKey<DocumentsScreenState> _docsKey = GlobalKey<DocumentsScreenState>();
 
   @override
   void initState() {
@@ -31,7 +34,7 @@ class _MainShellState extends State<MainShell> {
     const DashboardScreen(),
     const TasksScreen(),
     const Scaffold(body: Center(child: Text("Agenda (Coming soon)"))),
-    const Scaffold(body: Center(child: Text("Docs (Coming soon)"))),
+    DocumentsScreen(key: _docsKey),
   ];
 
   @override
@@ -43,10 +46,27 @@ class _MainShellState extends State<MainShell> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const AddTaskScreen()),
-          );
+          if (_currentIndex == 3) {
+            // Documents tab - trigger pick and upload from the child state
+            _docsKey.currentState?.pickAndUploadFile();
+          } else if (_currentIndex == 1) {
+            // Tasks tab
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddTaskScreen()),
+            );
+          } else if (_currentIndex == 0) {
+            // Dashboard -> Quick Add Expense
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddExpenseScreen()),
+            );
+          } else {
+            // Default or Agenda
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Action non configurée pour cet onglet')),
+            );
+          }
         },
         backgroundColor: const Color(0xFFF97316), // Orange
         foregroundColor: Colors.white,
