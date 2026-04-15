@@ -81,6 +81,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       assignedToId: _selectedAssignee!,
       dueDate: _selectedDate!,
       colocId: colocId,
+      createdByName: auth.currentUser?.name ?? 'Utilisateur',
+      createdAt: DateTime.now(),
     );
 
     setState(() {

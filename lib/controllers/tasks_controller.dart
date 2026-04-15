@@ -19,15 +19,21 @@ class TasksProvider with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _tasksSubscription?.cancel();
-    _tasks = await _taskService.fetchTasks(colocId);
-    _tasksSubscription = _taskService.getTasksStream(colocId).listen((tasks) {
-      _tasks = tasks;
+    try {
+      _tasksSubscription?.cancel();
+      _tasks = await _taskService.fetchTasks(colocId);
+      _tasksSubscription = _taskService.getTasksStream(colocId).listen((tasks) {
+        _tasks = tasks;
+        notifyListeners();
+      }, onError: (error) {
+        debugPrint('Error in tasks stream: $error');
+      });
+    } catch (e) {
+      debugPrint('Error loading tasks: $e');
+    } finally {
+      _isLoading = false;
       notifyListeners();
-    });
-
-    _isLoading = false;
-    notifyListeners();
+    }
   }
 
   Future<void> createTask(TaskModel task) async {
@@ -44,6 +50,34 @@ class TasksProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateTask(TaskModel task) async {
+    if (task.colocId.isEmpty) {
+      throw ArgumentError('colocId is required to update a task.');
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
+    await _taskService.updateTask(task);
+    final index = _tasks.indexWhere((t) => t.id == task.id);
+    if (index >= 0) {
+      _tasks[index] = task;
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> deleteTask(String colocId, String taskId) async {
+    _isLoading = true;
+    notifyListeners();
+
+    await _taskService.deleteTask(colocId, taskId);
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
   void addTask(TaskModel task) {
     _tasks.add(task);
     notifyListeners();
@@ -53,17 +87,14 @@ class TasksProvider with ChangeNotifier {
     final index = _tasks.indexWhere((t) => t.id == taskId);
     if (index >= 0) {
       final oldTask = _tasks[index];
-      _tasks[index] = TaskModel(
-        id: oldTask.id,
-        title: oldTask.title,
-        description: oldTask.description,
-        isCompleted: !oldTask.isCompleted,
-        assignedToId: oldTask.assignedToId,
-        dueDate: oldTask.dueDate,
-        category: oldTask.category,
-        colocId: oldTask.colocId,
-      );
+      final updatedTask = oldTask.copyWith(isCompleted: !oldTask.isCompleted);
+
+      // Optimistic update
+      _tasks[index] = updatedTask;
       notifyListeners();
+
+      // Persist to server
+      updateTask(updatedTask);
     }
   }
 

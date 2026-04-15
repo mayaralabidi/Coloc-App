@@ -87,6 +87,38 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
+  Future<void> _toggleRole(UserModel member) async {
+    final newRole = member.role == 'admin' ? 'member' : 'admin';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(newRole == 'admin' ? 'Promouvoir ?' : 'Rendre membre ?'),
+        content: Text(
+          'Voulez-vous que ${member.name} devienne ${newRole == 'admin' ? 'administrateur' : 'membre'} ?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6366F1),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(newRole == 'admin' ? 'Promouvoir' : 'Changer'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await context.read<ColocationProvider>().updateMemberRole(member.id, newRole);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final coloc = context.watch<ColocationProvider>();
@@ -248,8 +280,22 @@ class _AdminScreenState extends State<AdminScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _roleBadge(isAdmin),
-                            if (!isCurrentUser && !isAdmin) ...[
-                              const SizedBox(width: 8),
+                            if (!isCurrentUser) ...[
+                              const SizedBox(width: 4),
+                              IconButton(
+                                icon: Icon(
+                                  isAdmin
+                                      ? Icons.keyboard_arrow_down
+                                      : Icons.keyboard_arrow_up,
+                                  color: isAdmin
+                                      ? const Color(0xFFF97316)
+                                      : const Color(0xFF6366F1),
+                                  size: 20,
+                                ),
+                                tooltip: isAdmin ? 'Rendre membre' : 'Rendre admin',
+                                onPressed: () => _toggleRole(member),
+                              ),
+                              const SizedBox(width: 4),
                               IconButton(
                                 icon: const Icon(Icons.person_remove_outlined,
                                     color: Colors.red, size: 20),

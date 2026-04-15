@@ -114,4 +114,14 @@ class ColocationService {
     });
     return newCode;
   }
+
+  // ── Update user role (admin action) ────────────────────────────────────
+  Future<void> updateUserRole({
+    required String userId,
+    required String newRole,
+  }) async {
+    await _db.collection('users').doc(userId).update({
+      'role': newRole,
+    });
+  }
 }

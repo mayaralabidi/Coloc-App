@@ -5,6 +5,7 @@ import '../../controllers/tasks_controller.dart';
 import '../../models/task_model.dart';
 import '../../controllers/colocation_controller.dart';
 import 'package:intl/intl.dart';
+import 'task_detail_screen.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -194,98 +195,110 @@ class _TasksScreenState extends State<TasksScreen> {
       avatarBg = const Color(0xFF14B8A6);
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          // Left border
-          decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: catColor, width: 4)),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              // Icon
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: catColor.withOpacity(0.1),
-                  shape: BoxShape.circle,
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => TaskDetailScreen(task: task)),
+        );
+      },
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            // Left border
+            decoration: BoxDecoration(
+              border: Border(left: BorderSide(color: catColor, width: 4)),
+            ),
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                // Icon
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: catColor.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: catColor),
                 ),
-                child: Icon(icon, color: catColor),
-              ),
-              const SizedBox(width: 16),
-              // Info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      task.title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E293B),
+                const SizedBox(width: 16),
+                // Info
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        task.title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E293B),
+                        ),
                       ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '$timeLabel • ${task.assignedToId}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Right Column (Avatar + Status)
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: avatarBg,
+                      child: Text(emoji, style: const TextStyle(fontSize: 16)),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '$timeLabel • ${task.assignedToId}',
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: task.isCompleted
+                            ? const Color(0xFF14B8A6).withOpacity(
+                                0.2,
+                              ) // Mint green bg
+                            : const Color(
+                                0xFFF97316,
+                              ).withOpacity(0.15), // Orange bg
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        task.isCompleted ? 'Terminé' : 'À faire',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: task.isCompleted
+                              ? const Color(0xFF0F766E)
+                              : const Color(0xFFC2410C),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-              ),
-              // Right Column (Avatar + Status)
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: avatarBg,
-                    child: Text(emoji, style: const TextStyle(fontSize: 16)),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: task.isCompleted
-                          ? const Color(0xFF14B8A6).withOpacity(
-                              0.2,
-                            ) // Mint green bg
-                          : const Color(
-                              0xFFF97316,
-                            ).withOpacity(0.15), // Orange bg
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      task.isCompleted ? 'Terminé' : 'À faire',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: task.isCompleted
-                            ? const Color(0xFF0F766E)
-                            : const Color(0xFFC2410C),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

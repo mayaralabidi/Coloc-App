@@ -135,6 +135,25 @@ class ColocationProvider with ChangeNotifier {
     }
   }
 
+  // ── Update member role (admin only) ──────────────────────────────────────
+  Future<bool> updateMemberRole(String memberId, String newRole) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await _service.updateUserRole(
+        userId: memberId,
+        newRole: newRole,
+      );
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   void clear() {
     _currentColoc = null;
     _members = [];

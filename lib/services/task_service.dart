@@ -26,4 +26,12 @@ class TaskService {
   Future<void> createTask(TaskModel task) async {
     await _taskCollection(task.colocId).doc(task.id).set(task.toMap());
   }
+
+  Future<void> updateTask(TaskModel task) async {
+    await _taskCollection(task.colocId).doc(task.id).update(task.toMap());
+  }
+
+  Future<void> deleteTask(String colocId, String taskId) async {
+    await _taskCollection(colocId).doc(taskId).delete();
+  }
 }
