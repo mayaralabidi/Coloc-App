@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
 import '../services/task_service.dart';
@@ -6,15 +8,37 @@ class TasksProvider with ChangeNotifier {
   final TaskService _taskService = TaskService();
   List<TaskModel> _tasks = [];
   bool _isLoading = false;
+  StreamSubscription<List<TaskModel>>? _tasksSubscription;
 
   List<TaskModel> get tasks => _tasks;
   bool get isLoading => _isLoading;
 
-  Future<void> loadTasks() async {
+  Future<void> loadTasks(String colocId) async {
+    if (colocId.isEmpty) return;
+
     _isLoading = true;
     notifyListeners();
 
-    _tasks = await _taskService.fetchTasks();
+    _tasksSubscription?.cancel();
+    _tasks = await _taskService.fetchTasks(colocId);
+    _tasksSubscription = _taskService.getTasksStream(colocId).listen((tasks) {
+      _tasks = tasks;
+      notifyListeners();
+    });
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> createTask(TaskModel task) async {
+    if (task.colocId.isEmpty) {
+      throw ArgumentError('colocId is required to create a task.');
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
+    await _taskService.createTask(task);
 
     _isLoading = false;
     notifyListeners();
@@ -41,5 +65,11 @@ class TasksProvider with ChangeNotifier {
       );
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _tasksSubscription?.cancel();
+    super.dispose();
   }
 }

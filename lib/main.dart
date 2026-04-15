@@ -8,7 +8,6 @@ import 'controllers/expenses_controller.dart';
 import 'controllers/colocation_controller.dart';
 import 'controllers/document_controller.dart';
 import 'views/home/splash_screen.dart';
-import 'views/home/dashboard_screen.dart';
 import 'views/home/main_shell.dart';
 import 'views/auth/coloc_setup_screen.dart';
 

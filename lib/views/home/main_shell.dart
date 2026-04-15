@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/colocation_controller.dart';
+import '../../controllers/tasks_controller.dart';
 import 'dashboard_screen.dart';
 import '../tasks/tasks_screen.dart';
 import '../tasks/add_task_screen.dart';
@@ -17,7 +18,8 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
-  final GlobalKey<DocumentsScreenState> _docsKey = GlobalKey<DocumentsScreenState>();
+  final GlobalKey<DocumentsScreenState> _docsKey =
+      GlobalKey<DocumentsScreenState>();
 
   @override
   void initState() {
@@ -25,12 +27,14 @@ class _MainShellState extends State<MainShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = context.read<AuthProvider>();
       if (auth.currentUser?.colocId != null) {
-        context.read<ColocationProvider>().loadColocation(auth.currentUser!.colocId!);
+        final colocId = auth.currentUser!.colocId!;
+        context.read<ColocationProvider>().loadColocation(colocId);
+        context.read<TasksProvider>().loadTasks(colocId);
       }
     });
   }
 
-  final List<Widget> _screens = [
+  late final List<Widget> _screens = [
     const DashboardScreen(),
     const TasksScreen(),
     const Scaffold(body: Center(child: Text("Agenda (Coming soon)"))),
@@ -40,10 +44,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _screens),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           if (_currentIndex == 3) {
@@ -64,7 +65,9 @@ class _MainShellState extends State<MainShell> {
           } else {
             // Default or Agenda
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Action non configurée pour cet onglet')),
+              const SnackBar(
+                content: Text('Action non configurée pour cet onglet'),
+              ),
             );
           }
         },
@@ -101,7 +104,9 @@ class _MainShellState extends State<MainShell> {
 
   Widget _buildNavItem(int index, IconData icon, String label) {
     final isSelected = _currentIndex == index;
-    final color = isSelected ? const Color(0xFF8B5CF6) : Colors.grey.shade400; // Purple
+    final color = isSelected
+        ? const Color(0xFF8B5CF6)
+        : Colors.grey.shade400; // Purple
 
     return Expanded(
       child: InkWell(

@@ -4,7 +4,6 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/colocation_controller.dart';
 import '../../controllers/expenses_controller.dart';
 import '../../models/expense_model.dart';
-import '../../models/user_model.dart';
 import '../widgets/gradient_button.dart';
 
 class AddExpenseScreen extends StatefulWidget {

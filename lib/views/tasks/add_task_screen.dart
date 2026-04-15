@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../controllers/auth_controller.dart';
+import '../../controllers/colocation_controller.dart';
 import '../../controllers/tasks_controller.dart';
 import '../../models/task_model.dart';
-import '../../controllers/colocation_controller.dart';
 import 'package:uuid/uuid.dart';
 import 'package:intl/intl.dart';
 
@@ -17,22 +18,28 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   String? _selectedCategory;
-  final List<String> _categories = ['Vaisselle', 'Poubelles', 'Ménage', 'Autres'];
+  final List<String> _categories = [
+    'Vaisselle',
+    'Poubelles',
+    'Ménage',
+    'Autres',
+  ];
   String? _selectedAssignee;
   DateTime? _selectedDate;
+  bool _isCreating = false;
 
   final Map<String, String> _userEmojis = {
     'Sarah': '👩',
     'Tom': '👨',
     'Marie': '👱‍♀️',
-    'Paul': '👨‍🦲'
+    'Paul': '👨‍🦲',
   };
 
   final Map<String, Color> _userColors = {
     'Sarah': const Color(0xFF8B5CF6),
     'Tom': const Color(0xFFF97316),
     'Marie': const Color(0xFF14B8A6),
-    'Paul': const Color(0xFF6366F1)
+    'Paul': const Color(0xFF6366F1),
   };
 
   @override
@@ -42,10 +49,26 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     super.dispose();
   }
 
-  void _submitTask() {
-    if (_titleController.text.isEmpty || _selectedCategory == null || _selectedAssignee == null || _selectedDate == null) {
+  Future<void> _submitTask() async {
+    if (_titleController.text.isEmpty ||
+        _selectedCategory == null ||
+        _selectedAssignee == null ||
+        _selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Veuillez remplir tous les champs obligatoires')),
+        const SnackBar(
+          content: Text('Veuillez remplir tous les champs obligatoires'),
+        ),
+      );
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    final colocId = auth.currentUser?.colocId;
+    if (colocId == null || colocId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Impossible de créer la tâche : coloc introuvable.'),
+        ),
       );
       return;
     }
@@ -57,10 +80,27 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       category: _selectedCategory!,
       assignedToId: _selectedAssignee!,
       dueDate: _selectedDate!,
+      colocId: colocId,
     );
 
-    context.read<TasksProvider>().addTask(newTask);
-    Navigator.pop(context);
+    setState(() {
+      _isCreating = true;
+    });
+
+    try {
+      await context.read<TasksProvider>().createTask(newTask);
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur lors de la création de la tâche : $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isCreating = false;
+        });
+      }
+    }
   }
 
   Future<void> _pickDate() async {
@@ -89,9 +129,12 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // For a real app, users would come from ColocationProvider. 
-    // We mock the specific names to match the UI screenshot.
-    final List<String> mockUsers = ['Sarah', 'Tom', 'Marie', 'Paul'];
+    final coloc = context.watch<ColocationProvider>();
+    final auth = context.watch<AuthProvider>();
+    final currentUserName = auth.currentUser?.name ?? 'Moi';
+    final assignees = coloc.members.isNotEmpty
+        ? coloc.members.map((member) => member.name).toList()
+        : [currentUserName];
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -99,7 +142,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         preferredSize: const Size.fromHeight(100),
         child: Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF7C3AED), // Solid purple instead of gradient to match screenshot
+            color: Color(
+              0xFF7C3AED,
+            ), // Solid purple instead of gradient to match screenshot
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -116,7 +161,11 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
                     ),
                     const Expanded(
@@ -145,12 +194,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Titre Input
-            _buildTextField(
-              controller: _titleController,
-              hintText: 'Titre',
-            ),
+            _buildTextField(controller: _titleController, hintText: 'Titre'),
             const SizedBox(height: 24),
-            
+
             // Description Input
             _buildTextField(
               controller: _descController,
@@ -158,7 +204,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               maxLines: 4,
             ),
             const SizedBox(height: 24),
-            
+
             // Catégorie Dropdown
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -173,17 +219,40 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('Catégorie', style: TextStyle(fontSize: 12, color: Color(0xFF8B5CF6), fontWeight: FontWeight.bold)),
+                      const Text(
+                        'Catégorie',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF8B5CF6),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text('Sélectionner une catégorie', style: TextStyle(fontSize: 16, color: Colors.grey.shade500, fontWeight: FontWeight.bold)),
+                      Text(
+                        'Sélectionner une catégorie',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey.shade500,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
                   value: _selectedCategory,
-                  icon: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down,
+                    color: Colors.grey,
+                  ),
                   items: _categories.map((cat) {
                     return DropdownMenuItem(
                       value: cat,
-                      child: Text(cat, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black87)),
+                      child: Text(
+                        cat,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
                     );
                   }).toList(),
                   onChanged: (val) {
@@ -193,51 +262,94 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            
+
             // Assigné à
             const Text(
               'Assigné à',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF8B5CF6)),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF8B5CF6),
+              ),
             ),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: mockUsers.map((user) => _buildAssigneeBubble(user)).toList(),
-            ),
+            if (assignees.isEmpty)
+              const Text(
+                'Aucun membre trouvé pour cette coloc.',
+                style: TextStyle(color: Colors.grey),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: assignees
+                      .map(
+                        (user) => Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: _buildAssigneeBubble(user),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
             const SizedBox(height: 32),
-            
+
             // Date Picker Box
             GestureDetector(
               onTap: _pickDate,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: Border.all(color: const Color(0xFF8B5CF6), width: 1.5),
+                  border: Border.all(
+                    color: const Color(0xFF8B5CF6),
+                    width: 1.5,
+                  ),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined, color: Color(0xFF8B5CF6)),
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      color: Color(0xFF8B5CF6),
+                    ),
                     const SizedBox(width: 16),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Date d\'échéance', style: TextStyle(fontSize: 12, color: Color(0xFF8B5CF6), fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Date d\'échéance',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF8B5CF6),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         Text(
-                          _selectedDate == null ? 'jj/mm/aaaa' : DateFormat('dd/MM/yyyy').format(_selectedDate!),
-                          style: TextStyle(fontSize: 16, color: _selectedDate == null ? Colors.grey : Colors.black87, fontWeight: FontWeight.bold),
+                          _selectedDate == null
+                              ? 'jj/mm/aaaa'
+                              : DateFormat('dd/MM/yyyy').format(_selectedDate!),
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: _selectedDate == null
+                                ? Colors.grey
+                                : Colors.black87,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
-                    )
+                    ),
                   ],
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 48),
-            
+
             // Submit Button
             SizedBox(
               width: double.infinity,
@@ -251,17 +363,36 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                   elevation: 0,
                 ),
-                onPressed: _submitTask,
-                child: const Text('Créer la tâche', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                onPressed: _isCreating ? null : _submitTask,
+                child: _isCreating
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.5,
+                        ),
+                      )
+                    : const Text(
+                        'Créer la tâche',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
-            )
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTextField({required TextEditingController controller, required String hintText, int maxLines = 1}) {
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String hintText,
+    int maxLines = 1,
+  }) {
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
@@ -272,12 +403,33 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         maxLines: maxLines,
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: TextStyle(color: Colors.grey.shade400, fontWeight: FontWeight.bold),
+          hintStyle: TextStyle(
+            color: Colors.grey.shade400,
+            fontWeight: FontWeight.bold,
+          ),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.all(16),
         ),
       ),
     );
+  }
+
+  Color _assigneeColor(String name) {
+    if (_userColors.containsKey(name)) return _userColors[name]!;
+    final palette = [
+      const Color(0xFF8B5CF6),
+      const Color(0xFFF97316),
+      const Color(0xFF14B8A6),
+      const Color(0xFF6366F1),
+      const Color(0xFFEC4899),
+      const Color(0xFF22C55E),
+    ];
+    final hash = name.codeUnits.fold(0, (sum, code) => sum + code);
+    return palette[hash % palette.length];
+  }
+
+  String _assigneeEmoji(String name) {
+    return _userEmojis[name] ?? (name.isNotEmpty ? name[0].toUpperCase() : '?');
   }
 
   Widget _buildAssigneeBubble(String name) {
@@ -291,18 +443,29 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: isSelected ? const Color(0xFF8B5CF6) : Colors.transparent,
+                color: isSelected
+                    ? const Color(0xFF8B5CF6)
+                    : Colors.transparent,
                 width: 2,
               ),
             ),
             child: CircleAvatar(
               radius: 28,
-              backgroundColor: _userColors[name],
-              child: Text(_userEmojis[name]!, style: const TextStyle(fontSize: 24)),
+              backgroundColor: _assigneeColor(name),
+              child: Text(
+                _assigneeEmoji(name),
+                style: const TextStyle(fontSize: 24),
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          Text(name, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF1E293B))),
+          Text(
+            name,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1E293B),
+            ),
+          ),
         ],
       ),
     );

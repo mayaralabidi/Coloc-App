@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../controllers/auth_controller.dart';
 import '../../controllers/tasks_controller.dart';
 import '../../models/task_model.dart';
 import '../../controllers/colocation_controller.dart';
@@ -18,9 +19,11 @@ class _TasksScreenState extends State<TasksScreen> {
   @override
   void initState() {
     super.initState();
-    // Load tasks when screen initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<TasksProvider>().loadTasks();
+      final colocId = context.read<AuthProvider>().colocId;
+      if (colocId != null && colocId.isNotEmpty) {
+        context.read<TasksProvider>().loadTasks(colocId);
+      }
     });
   }
 
@@ -28,7 +31,7 @@ class _TasksScreenState extends State<TasksScreen> {
   Widget build(BuildContext context) {
     final tasksProvider = context.watch<TasksProvider>();
     final coloc = context.watch<ColocationProvider>();
-    
+
     final tasks = tasksProvider.tasks.where((t) {
       if (_selectedCategory == 'Toutes') return true;
       return t.category == _selectedCategory;
@@ -60,7 +63,6 @@ class _TasksScreenState extends State<TasksScreen> {
                     InkWell(
                       onTap: () {
                         // Switch tab back to Accueil
-                        final shellState = context.findAncestorStateOfType<State>();
                         // Rather than popping, maybe just jump if it's within the shell space...
                         // But since it's a tab, let's assume we can notify up or just do nothing if deeply nested.
                         Navigator.maybePop(context);
@@ -71,7 +73,11 @@ class _TasksScreenState extends State<TasksScreen> {
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 18),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -109,6 +115,17 @@ class _TasksScreenState extends State<TasksScreen> {
       ),
       body: tasksProvider.isLoading
           ? const Center(child: CircularProgressIndicator())
+          : tasks.isEmpty
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24),
+                child: Text(
+                  'Aucune tâche trouvée pour cette colocation. Ajoutez une nouvelle tâche en appuyant sur +.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                ),
+              ),
+            )
           : ListView.separated(
               padding: const EdgeInsets.all(24),
               itemCount: tasks.length,
@@ -186,7 +203,7 @@ class _TasksScreenState extends State<TasksScreen> {
             color: Colors.black.withOpacity(0.02),
             blurRadius: 10,
             offset: const Offset(0, 4),
-          )
+          ),
         ],
       ),
       child: ClipRRect(
@@ -194,9 +211,7 @@ class _TasksScreenState extends State<TasksScreen> {
         child: Container(
           // Left border
           decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(color: catColor, width: 4),
-            ),
+            border: Border(left: BorderSide(color: catColor, width: 4)),
           ),
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -227,10 +242,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     const SizedBox(height: 6),
                     Text(
                       '$timeLabel • ${task.assignedToId}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],
                 ),
@@ -246,11 +258,18 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: task.isCompleted
-                          ? const Color(0xFF14B8A6).withOpacity(0.2) // Mint green bg
-                          : const Color(0xFFF97316).withOpacity(0.15), // Orange bg
+                          ? const Color(0xFF14B8A6).withOpacity(
+                              0.2,
+                            ) // Mint green bg
+                          : const Color(
+                              0xFFF97316,
+                            ).withOpacity(0.15), // Orange bg
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -258,12 +277,14 @@ class _TasksScreenState extends State<TasksScreen> {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: task.isCompleted ? const Color(0xFF0F766E) : const Color(0xFFC2410C),
+                        color: task.isCompleted
+                            ? const Color(0xFF0F766E)
+                            : const Color(0xFFC2410C),
                       ),
                     ),
                   ),
                 ],
-              )
+              ),
             ],
           ),
         ),
@@ -273,9 +294,11 @@ class _TasksScreenState extends State<TasksScreen> {
 
   String _formatDueDate(DateTime date) {
     final now = DateTime.now();
-    final difference = DateTime(date.year, date.month, date.day)
-        .difference(DateTime(now.year, now.month, now.day))
-        .inDays;
+    final difference = DateTime(
+      date.year,
+      date.month,
+      date.day,
+    ).difference(DateTime(now.year, now.month, now.day)).inDays;
 
     if (difference == 0) return "Aujourd'hui";
     if (difference == 1) return "Demain";
