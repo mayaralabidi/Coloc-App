@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/colocation_controller.dart';
 import '../../controllers/tasks_controller.dart';
+import '../../controllers/expenses_controller.dart';
+import '../../controllers/events_controller.dart';
 import 'dashboard_screen.dart';
 import '../tasks/tasks_screen.dart';
 import '../tasks/add_task_screen.dart';
@@ -30,6 +32,8 @@ class _MainShellState extends State<MainShell> {
         final colocId = auth.currentUser!.colocId!;
         context.read<ColocationProvider>().loadColocation(colocId);
         context.read<TasksProvider>().loadTasks(colocId);
+        context.read<ExpensesProvider>().init(colocId);
+        context.read<EventsProvider>().init(colocId);
       }
     });
   }

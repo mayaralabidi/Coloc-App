@@ -4,6 +4,7 @@ import '../../controllers/auth_controller.dart';
 import '../../controllers/colocation_controller.dart';
 import 'admin_screen.dart';
 import 'members_screen.dart';
+import 'profile_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -34,13 +35,16 @@ class SettingsScreen extends StatelessWidget {
             context,
             Icons.person_outline,
             'Mon profil',
-            onTap: () {},
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            ),
           ),
           _buildListTile(
             context,
             Icons.notifications_none,
             'Préférences de notification',
-            onTap: () {},
+            onTap: () => _showComingSoon(context),
           ),
 
           const SizedBox(height: 24),
@@ -63,7 +67,7 @@ class SettingsScreen extends StatelessWidget {
             context,
             Icons.home_outlined,
             'Détails de l\'appartement',
-            onTap: () {},
+            onTap: () => _showApartmentDetails(context),
           ),
 
           // Admin-only tile
@@ -85,9 +89,9 @@ class SettingsScreen extends StatelessWidget {
           // ── Général ──────────────────────────────────────────────────
           _buildSectionHeader('Général'),
           _buildListTile(context, Icons.help_outline, 'Aide & Support',
-              onTap: () {}),
+              onTap: () => _showComingSoon(context)),
           _buildListTile(context, Icons.info_outline, 'À propos de Coloc\'App',
-              onTap: () {}),
+              onTap: () => _showAbout(context)),
 
           const SizedBox(height: 32),
 
@@ -151,6 +155,37 @@ class SettingsScreen extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right, color: Colors.grey),
         onTap: onTap,
       ),
+    );
+  }
+
+  void _showComingSoon(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Cette fonctionnalité arrivera bientôt !')),
+    );
+  }
+
+  void _showApartmentDetails(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Détails de l\'appartement'),
+        content: const Text('Adresse: 42 Rue de la Coloc, Tunis\nSuperficie: 85m²\nLoyer: 1200 DT'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Fermer')),
+        ],
+      ),
+    );
+  }
+
+  void _showAbout(BuildContext context) {
+    showAboutDialog(
+      context: context,
+      applicationName: 'Coloc\'App',
+      applicationVersion: '1.0.0',
+      applicationIcon: const Icon(Icons.home_work_rounded, color: Color(0xFF6366F1), size: 40),
+      children: [
+        const Text('La meilleure application pour gérer votre colocation avec vos amis.'),
+      ],
     );
   }
 }

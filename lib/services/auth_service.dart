@@ -104,6 +104,22 @@ class AuthService {
     await _firebaseAuth.sendPasswordResetEmail(email: email);
   }
 
+  Future<void> updateProfile({String? name, String? photoUrl}) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) return;
+
+    if (name != null) await user.updateDisplayName(name);
+    if (photoUrl != null) await user.updatePhotoURL(photoUrl);
+
+    final Map<String, dynamic> updates = {};
+    if (name != null) updates['name'] = name;
+    if (photoUrl != null) updates['avatarUrl'] = photoUrl;
+
+    if (updates.isNotEmpty) {
+      await _db.collection('users').doc(user.uid).update(updates);
+    }
+  }
+
   Future<void> logout() async {
     await _googleSignIn.signOut();
     await _firebaseAuth.signOut();

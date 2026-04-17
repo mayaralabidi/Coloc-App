@@ -6,6 +6,7 @@ import '../../controllers/expenses_controller.dart';
 import '../../models/expense_model.dart';
 import '../../models/user_model.dart';
 import 'add_expense_screen.dart';
+import 'package:intl/intl.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -15,6 +16,7 @@ class ExpensesScreen extends StatefulWidget {
 }
 
 class _ExpensesScreenState extends State<ExpensesScreen> {
+  DateTime _selectedDate = DateTime.now();
   @override
   void initState() {
     super.initState();
@@ -36,9 +38,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final currentUserId = auth.currentUser?.id ?? '';
     final balances = expensesProvider.calculateBalances(currentUserId);
 
-    // Calculate total spent by user this month (real data)
-    final totalSpentThisMonth = expenses
-        .where((e) => e.date.month == DateTime.now().month && e.category != 'Repayment')
+    // Calculate total spent this SELECTED month
+    final filteredExpenses = expenses.where((e) =>
+        e.date.month == _selectedDate.month &&
+        e.date.year == _selectedDate.year).toList();
+
+    final totalSpentThisMonth = filteredExpenses
+        .where((e) => e.category != 'Repayment')
         .fold(0.0, (sum, e) => sum + e.amount);
 
     return Scaffold(
@@ -88,20 +94,26 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  // Month Dropdown (Restored UI)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Text('Mars 2026', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                        SizedBox(width: 8),
-                        Icon(Icons.keyboard_arrow_down, color: Colors.white, size: 20),
-                      ],
+                  // Month Dropdown (Interactive)
+                  GestureDetector(
+                    onTap: () => _selectMonth(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            DateFormat('MMMM yyyy', 'fr_FR').format(_selectedDate), 
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.keyboard_arrow_down, color: Colors.white, size: 20),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -145,7 +157,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w900),
                         ),
                         const SizedBox(height: 24),
-                        _buildCustomBarChart(),
+                        _buildDynamicBarChart(filteredExpenses),
                       ],
                     ),
                   ),
@@ -209,10 +221,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   
                   if (expensesProvider.isLoading)
                     const Center(child: CircularProgressIndicator())
-                  else if (expenses.isEmpty)
-                    const Center(child: Text("Aucune transaction pour le moment", style: TextStyle(color: Colors.grey)))
+                  else if (filteredExpenses.isEmpty)
+                    const Center(child: Text("Aucune transaction pour ce mois", style: TextStyle(color: Colors.grey)))
                   else
-                    ...expenses.map((e) => _buildTransactionItem(e, coloc.members)),
+                    ...filteredExpenses.map((e) => _buildTransactionItem(e, coloc.members)),
                 ],
               ),
             ),
@@ -239,21 +251,59 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     return emojis[index % emojis.length];
   }
 
-  Widget _buildCustomBarChart() {
+  Future<void> _selectMonth(BuildContext context) async {
+    // Basic month picker implementation
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+      initialDatePickerMode: DatePickerMode.year,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF6D28D9),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null && picked != _selectedDate) {
+      setState(() {
+        _selectedDate = DateTime(picked.year, picked.month);
+      });
+    }
+  }
+
+  Widget _buildDynamicBarChart(List<ExpenseModel> monthExpenses) {
+    // Show 7 intervals (approx weekly or chunks of days)
+    final daysInMonth = DateTime(_selectedDate.year, _selectedDate.month + 1, 0).day;
+    final chunkSize = (daysInMonth / 7).ceil();
+    
+    List<double> dailyTotals = List.filled(7, 0.0);
+    for (var exp in monthExpenses) {
+      if (exp.category == 'Repayment') continue;
+      int chunkIdx = ((exp.date.day - 1) / chunkSize).floor();
+      if (chunkIdx < 7) dailyTotals[chunkIdx] += exp.amount;
+    }
+
+    double maxTotal = dailyTotals.fold(1.0, (m, val) => val > m ? val : m);
+
     return SizedBox(
       height: 100,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          _buildBar(0.4, 'Lun'),
-          _buildBar(0.25, 'Mar'),
-          _buildBar(0.5, 'Mer'),
-          _buildBar(0.35, 'Jeu'),
-          _buildBar(0.65, 'Ven'),
-          _buildBar(0.45, 'Sam'),
-          _buildBar(0.55, 'Dim'),
-        ],
+        children: List.generate(7, (i) {
+          double fraction = dailyTotals[i] / maxTotal;
+          // Ensure a minimum visible height if there's data
+          if (dailyTotals[i] > 0 && fraction < 0.1) fraction = 0.1;
+          
+          String label = '${(i * chunkSize) + 1}';
+          return _buildBar(fraction, label);
+        }),
       ),
     );
   }

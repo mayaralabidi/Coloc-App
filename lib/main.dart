@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'controllers/auth_controller.dart';
@@ -7,6 +8,7 @@ import 'controllers/tasks_controller.dart';
 import 'controllers/expenses_controller.dart';
 import 'controllers/colocation_controller.dart';
 import 'controllers/document_controller.dart';
+import 'controllers/events_controller.dart';
 import 'views/home/splash_screen.dart';
 import 'views/home/main_shell.dart';
 import 'views/auth/coloc_setup_screen.dart';
@@ -16,6 +18,7 @@ import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('fr_FR', null);
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   ); // Uncomment after running flutterfire configure
@@ -27,6 +30,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ExpensesProvider()),
         ChangeNotifierProvider(create: (_) => ColocationProvider()),
         ChangeNotifierProvider(create: (_) => DocumentProvider()),
+        ChangeNotifierProvider(create: (_) => EventsProvider()),
       ],
       child: const ColocApp(),
     ),

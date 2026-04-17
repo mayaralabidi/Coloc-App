@@ -5,6 +5,8 @@ import '../../controllers/colocation_controller.dart';
 import '../../controllers/tasks_controller.dart';
 import '../settings/settings_screen.dart';
 import '../expenses/expenses_screen.dart';
+import '../../controllers/expenses_controller.dart';
+import '../../controllers/events_controller.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -14,6 +16,8 @@ class DashboardScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final coloc = context.watch<ColocationProvider>();
     final tasksProvider = context.watch<TasksProvider>();
+    final expensesProvider = context.watch<ExpensesProvider>();
+    final eventsProvider = context.watch<EventsProvider>();
     final user = auth.currentUser;
 
     final firstName = (user?.name ?? 'Utilisateur').split(' ').first;
@@ -30,6 +34,16 @@ class DashboardScreen extends StatelessWidget {
           due.month == today.month &&
           due.day == today.day;
     }).toList();
+
+    // Calculate total spent by user this month (real data)
+    final totalSpentThisMonth = expensesProvider.expenses
+        .where((e) =>
+            e.date.month == today.month &&
+            e.date.year == today.year &&
+            e.category != 'Repayment')
+        .fold(0.0, (sum, e) => sum + e.amount);
+
+    final todayEventsCount = eventsProvider.todayEvents.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FB), // Light bluish-grey background
@@ -189,24 +203,15 @@ class DashboardScreen extends StatelessWidget {
                           SizedBox(
                             height: 48,
                             child: Stack(
-                              children: [
-                                _buildAvatar(0, const Color(0xFF8B5CF6), '👩'),
-                                _buildAvatar(
-                                  1,
-                                  const Color(0xFFF97316),
-                                  '👱‍♂️',
-                                ),
-                                _buildAvatar(
-                                  2,
-                                  const Color(0xFF14B8A6),
-                                  '👱‍♀️',
-                                ),
-                                _buildAvatar(
-                                  3,
-                                  const Color(0xFF6366F1),
-                                  '👨‍🦲',
-                                ),
-                              ],
+                              children: coloc.members.asMap().entries.map((entry) {
+                                final idx = entry.key;
+                                final member = entry.value;
+                                return _buildAvatar(
+                                  idx,
+                                  _getMemberColor(member.name),
+                                  _getMemberEmoji(member.name),
+                                );
+                              }).toList(),
                             ),
                           ),
                         ],
@@ -233,7 +238,7 @@ class DashboardScreen extends StatelessWidget {
                   _buildStatCard(
                     Icons.attach_money,
                     const Color(0xFF8B5CF6),
-                    '€245',
+                    '${totalSpentThisMonth.toStringAsFixed(0)} DT',
                     'Dépenses',
                     valueColor: const Color(0xFFF97316),
                     onTap: () => Navigator.push(
@@ -244,8 +249,8 @@ class DashboardScreen extends StatelessWidget {
                   _buildStatCard(
                     Icons.calendar_today_outlined,
                     const Color(0xFF8B5CF6),
-                    '${todayTasks.length}',
-                    "Aujourd'hui",
+                    '$todayEventsCount',
+                    "Agenda",
                     valueColor: const Color(0xFFF97316),
                   ),
                   _buildStatCard(
@@ -322,7 +327,7 @@ class DashboardScreen extends StatelessWidget {
 
   Widget _buildAvatar(int index, Color color, String emoji) {
     return Positioned(
-      left: index * 32.0,
+      left: index * 28.0,
       child: Container(
         padding: const EdgeInsets.all(3),
         decoration: const BoxDecoration(
@@ -336,6 +341,24 @@ class DashboardScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Color _getMemberColor(String name) {
+    final colors = [
+      const Color(0xFF8B5CF6),
+      const Color(0xFFF97316),
+      const Color(0xFF14B8A6),
+      const Color(0xFF6366F1),
+      const Color(0xFFEC4899),
+    ];
+    final hash = name.codeUnits.fold(0, (sum, code) => sum + code);
+    return colors[hash % colors.length];
+  }
+
+  String _getMemberEmoji(String name) {
+    const emojis = ['👩', '👨', '👱‍♀️', '👨‍🦲', '👱‍♂️'];
+    final hash = name.codeUnits.fold(0, (sum, code) => sum + code);
+    return emojis[hash % emojis.length];
   }
 
   Widget _buildStatCard(

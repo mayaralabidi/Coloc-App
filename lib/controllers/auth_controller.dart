@@ -81,6 +81,11 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateProfile({String? name, String? photoUrl}) async {
+    await _authService.updateProfile(name: name, photoUrl: photoUrl);
+    // authStateChanges will trigger a refresh of _currentUser automatically
+  }
+
   Future<void> logout() async {
     await _authService.logout();
     _currentUser = null;
