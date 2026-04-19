@@ -29,6 +29,10 @@ class AuthService {
     return _firebaseAuth.authStateChanges().asyncMap(_fetchUserDoc);
   }
 
+  Future<UserModel?> getCurrentUserDoc() async {
+    return _fetchUserDoc(_firebaseAuth.currentUser);
+  }
+
   // ── Email/password login ─────────────────────────────────────────────────
   Future<UserModel?> login(String email, String password) async {
     final credential = await _firebaseAuth.signInWithEmailAndPassword(
@@ -51,8 +55,7 @@ class AuthService {
       idToken: googleAuth.idToken,
     );
 
-    final userCredential =
-        await _firebaseAuth.signInWithCredential(credential);
+    final userCredential = await _firebaseAuth.signInWithCredential(credential);
     final firebaseUser = userCredential.user;
 
     if (firebaseUser == null) return null;

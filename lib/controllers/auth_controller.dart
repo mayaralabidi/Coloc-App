@@ -86,6 +86,15 @@ class AuthProvider with ChangeNotifier {
     // authStateChanges will trigger a refresh of _currentUser automatically
   }
 
+  Future<UserModel?> refreshCurrentUser() async {
+    final refreshed = await _authService.getCurrentUserDoc();
+    if (refreshed != null) {
+      _currentUser = refreshed;
+      notifyListeners();
+    }
+    return _currentUser;
+  }
+
   Future<void> logout() async {
     await _authService.logout();
     _currentUser = null;

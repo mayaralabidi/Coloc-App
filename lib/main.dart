@@ -9,12 +9,12 @@ import 'controllers/expenses_controller.dart';
 import 'controllers/colocation_controller.dart';
 import 'controllers/document_controller.dart';
 import 'controllers/events_controller.dart';
+import 'controllers/messages_controller.dart';
 import 'views/home/splash_screen.dart';
 import 'views/home/main_shell.dart';
 import 'views/auth/coloc_setup_screen.dart';
 
 import 'firebase_options.dart';
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +30,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ExpensesProvider()),
         ChangeNotifierProvider(create: (_) => ColocationProvider()),
         ChangeNotifierProvider(create: (_) => DocumentProvider()),
+        ChangeNotifierProvider(create: (_) => MessagesProvider()),
         ChangeNotifierProvider(create: (_) => EventsProvider()),
       ],
       child: const ColocApp(),
@@ -65,17 +66,17 @@ class AuthWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    
+
     // 1. Not authenticated (or no user doc yet) -> Splash/Login
     if (!auth.isAuthenticated) {
       return const SplashScreen();
     }
-    
+
     // 2. Authenticated but has no Coloc -> Setup Screen
     if (!auth.hasColoc) {
       return const ColocSetupScreen();
     }
-    
+
     // 3. Authenticated and has Coloc -> Dashboard (via MainShell)
     return const MainShell();
   }
