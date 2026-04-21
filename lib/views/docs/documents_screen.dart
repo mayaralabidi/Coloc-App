@@ -32,20 +32,26 @@ class DocumentsScreenState extends State<DocumentsScreen> {
     try {
       debugPrint('DEBUG: Calling FilePicker.pickFiles()...');
       final result = await FilePicker.pickFiles();
-      
+
       if (result == null) {
         debugPrint('DEBUG: File selection was cancelled by user.');
         return;
       }
 
       final platformFile = result.files.single;
-      debugPrint('DEBUG: File selected: ${platformFile.name} | Path: ${platformFile.path}');
+      debugPrint(
+        'DEBUG: File selected: ${platformFile.name} | Path: ${platformFile.path}',
+      );
 
       if (platformFile.path == null) {
         debugPrint('ERROR: platformFile.path is null');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Erreur: Impossible d\'accéder au fichier sur ce support.')),
+            const SnackBar(
+              content: Text(
+                'Erreur: Impossible d\'accéder au fichier sur ce support.',
+              ),
+            ),
           );
         }
         return;
@@ -62,7 +68,9 @@ class DocumentsScreenState extends State<DocumentsScreen> {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Sélectionner une catégorie'),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: ['Factures', 'Contrats', 'Photos', 'Autres']
@@ -291,7 +299,6 @@ class DocumentsScreenState extends State<DocumentsScreen> {
               ),
             ),
           ),
-
         ],
       ),
     );
@@ -385,9 +392,33 @@ class DocumentsScreenState extends State<DocumentsScreen> {
 
     return GestureDetector(
       onTap: () async {
-        final url = Uri.parse(doc.fileUrl);
-        if (await canLaunchUrl(url)) {
-          await launchUrl(url, mode: LaunchMode.externalApplication);
+        final url = Uri.tryParse(doc.fileUrl);
+        if (url == null || doc.fileUrl.isEmpty) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Lien du document invalide.')),
+            );
+          }
+          return;
+        }
+
+        try {
+          final launched = await launchUrl(
+            url,
+            mode: LaunchMode.externalApplication,
+          );
+
+          if (!launched && mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Impossible d’ouvrir le document.')),
+            );
+          }
+        } catch (e) {
+          if (mounted) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Erreur à l’ouverture: $e')));
+          }
         }
       },
       child: Container(

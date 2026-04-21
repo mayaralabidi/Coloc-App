@@ -4,6 +4,7 @@ class DocumentModel {
   final String id;
   final String title;
   final String fileUrl;
+  final String storagePath;
   final String uploadedById;
   final String uploaderName;
   final DateTime uploadDate;
@@ -16,6 +17,7 @@ class DocumentModel {
     required this.id,
     required this.title,
     required this.fileUrl,
+    required this.storagePath,
     required this.uploadedById,
     required this.uploaderName,
     required this.uploadDate,
@@ -31,6 +33,7 @@ class DocumentModel {
       id: doc.id,
       title: data['title'] ?? '',
       fileUrl: data['fileUrl'] ?? '',
+      storagePath: data['storagePath'] ?? '',
       uploadedById: data['uploadedById'] ?? '',
       uploaderName: data['uploaderName'] ?? 'Inconnu',
       uploadDate: (data['uploadDate'] as Timestamp).toDate(),
@@ -45,6 +48,7 @@ class DocumentModel {
     return {
       'title': title,
       'fileUrl': fileUrl,
+      'storagePath': storagePath,
       'uploadedById': uploadedById,
       'uploaderName': uploaderName,
       'uploadDate': Timestamp.fromDate(uploadDate),
