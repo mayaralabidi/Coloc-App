@@ -7,6 +7,7 @@ import '../settings/settings_screen.dart';
 import '../expenses/expenses_screen.dart';
 import '../../controllers/expenses_controller.dart';
 import '../../controllers/events_controller.dart';
+import '../messages/messages_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -37,10 +38,12 @@ class DashboardScreen extends StatelessWidget {
 
     // Calculate total spent by user this month (real data)
     final totalSpentThisMonth = expensesProvider.expenses
-        .where((e) =>
-            e.date.month == today.month &&
-            e.date.year == today.year &&
-            e.category != 'Repayment')
+        .where(
+          (e) =>
+              e.date.month == today.month &&
+              e.date.year == today.year &&
+              e.category != 'Repayment',
+        )
         .fold(0.0, (sum, e) => sum + e.amount);
 
     final todayEventsCount = eventsProvider.todayEvents.length;
@@ -203,7 +206,9 @@ class DashboardScreen extends StatelessWidget {
                           SizedBox(
                             height: 48,
                             child: Stack(
-                              children: coloc.members.asMap().entries.map((entry) {
+                              children: coloc.members.asMap().entries.map((
+                                entry,
+                              ) {
                                 final idx = entry.key;
                                 final member = entry.value;
                                 return _buildAvatar(
@@ -257,8 +262,12 @@ class DashboardScreen extends StatelessWidget {
                     Icons.chat_bubble_outline,
                     const Color(0xFF8B5CF6),
                     '$memberCount',
-                    'Membres',
+                    'Messages',
                     valueColor: const Color(0xFFF97316),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const MessagesScreen()),
+                    ),
                   ),
                 ],
               ),

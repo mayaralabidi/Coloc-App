@@ -5,11 +5,14 @@ import '../../controllers/colocation_controller.dart';
 import '../../controllers/tasks_controller.dart';
 import '../../controllers/expenses_controller.dart';
 import '../../controllers/events_controller.dart';
+import '../../controllers/messages_controller.dart';
 import 'dashboard_screen.dart';
 import '../tasks/tasks_screen.dart';
 import '../tasks/add_task_screen.dart';
 import '../docs/documents_screen.dart';
 import '../expenses/add_expense_screen.dart';
+import '../calendar/calendar_screen.dart';
+import '../calendar/add_event_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -34,6 +37,11 @@ class _MainShellState extends State<MainShell> {
         context.read<TasksProvider>().loadTasks(colocId);
         context.read<ExpensesProvider>().init(colocId);
         context.read<EventsProvider>().init(colocId);
+        context.read<MessagesProvider>().init(
+          colocId,
+          currentUserId: auth.currentUser!.id,
+          currentUserName: auth.currentUser!.name,
+        );
       }
     });
   }
@@ -41,7 +49,7 @@ class _MainShellState extends State<MainShell> {
   late final List<Widget> _screens = [
     const DashboardScreen(),
     const TasksScreen(),
-    const Scaffold(body: Center(child: Text("Agenda (Coming soon)"))),
+    const CalendarScreen(),
     DocumentsScreen(key: _docsKey),
   ];
 
@@ -66,8 +74,13 @@ class _MainShellState extends State<MainShell> {
               context,
               MaterialPageRoute(builder: (_) => const AddExpenseScreen()),
             );
+          } else if (_currentIndex == 2) {
+            // Agenda tab -> open add event form
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AddEventScreen()),
+            );
           } else {
-            // Default or Agenda
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Action non configurée pour cet onglet'),
