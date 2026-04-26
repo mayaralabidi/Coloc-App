@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/message_model.dart';
 import '../services/messages_service.dart';
 import '../services/file_service.dart';
@@ -10,9 +11,13 @@ class MessagesProvider with ChangeNotifier {
   List<MessageModel> _messages = [];
   StreamSubscription? _sub;
   bool _isLoading = false;
+  String? _lastAttachmentError;
+  String? _lastSendError;
 
   List<MessageModel> get messages => _messages;
   bool get isLoading => _isLoading;
+  String? get lastAttachmentError => _lastAttachmentError;
+  String? get lastSendError => _lastSendError;
 
   void init(String colocId, {String? currentUserId, String? currentUserName}) {
     _sub?.cancel();
@@ -50,28 +55,36 @@ class MessagesProvider with ChangeNotifier {
         );
   }
 
-  Future<void> sendMessage({
+  Future<bool> sendMessage({
     required String colocId,
     required String senderId,
     required String senderName,
     required String text,
     File? attachment,
   }) async {
+    _lastAttachmentError = null;
+    _lastSendError = null;
     String? attachmentUrl;
     String? attachmentStoragePath;
     String? attachmentName;
     if (attachment != null) {
-      final result = await FileService().uploadAttachment(
-        file: attachment,
-        colocId: colocId,
-      );
-      attachmentUrl = result['downloadUrl'];
-      attachmentStoragePath = result['storagePath'];
-      attachmentName = result['fileName'];
+      try {
+        final result = await FileService().uploadAttachment(
+          file: attachment,
+          colocId: colocId,
+        );
+        attachmentUrl = result['downloadUrl'];
+        attachmentStoragePath = result['storagePath'];
+        attachmentName = result['fileName'];
+      } catch (e) {
+        _lastAttachmentError =
+            'La pièce jointe n\'a pas pu être envoyée. Le message a été transmis sans fichier.';
+      }
     }
 
     final msg = MessageModel(
       id: '',
+      colocId: colocId,
       senderId: senderId,
       senderName: senderName,
       text: text,
@@ -81,11 +94,48 @@ class MessagesProvider with ChangeNotifier {
       attachmentStoragePath: attachmentStoragePath,
       attachmentName: attachmentName,
     );
-    await _service.sendMessage(colocId, msg);
+    try {
+      final sent = await _service.sendMessage(colocId, msg);
+      if (!sent) {
+        _lastSendError =
+            'Vous n\'avez pas l\'autorisation d\'envoyer des messages dans cette colocation.';
+        return false;
+      }
+      return _lastAttachmentError == null;
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') {
+        _lastSendError =
+            'Vous n\'avez pas l\'autorisation d\'envoyer des messages dans cette colocation.';
+      } else {
+        _lastSendError = 'Impossible d\'envoyer le message pour le moment.';
+      }
+      return false;
+    } catch (_) {
+      _lastSendError = 'Impossible d\'envoyer le message pour le moment.';
+      return false;
+    }
   }
 
   Future<void> markRead(String colocId, String messageId, String userId) async {
     await _service.markMessageRead(colocId, messageId, userId);
+  }
+
+  Future<bool> editMessage(
+    String colocId,
+    String messageId,
+    String newText,
+  ) async {
+    _lastSendError = null;
+    try {
+      final success = await _service.editMessage(colocId, messageId, newText);
+      if (!success) {
+        _lastSendError = 'Erreur lors de la modification du message.';
+      }
+      return success;
+    } catch (e) {
+      _lastSendError = 'Impossible de modifier le message.';
+      return false;
+    }
   }
 
   @override

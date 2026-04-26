@@ -18,9 +18,14 @@ class MessagesService {
         );
   }
 
-  Future<void> sendMessage(String colocId, MessageModel message) async {
+  Future<bool> sendMessage(String colocId, MessageModel message) async {
     final col = _messagesCol(colocId);
-    await col.add(message.toMap());
+    try {
+      await col.add(message.toMap());
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> markMessageRead(
@@ -32,5 +37,19 @@ class MessagesService {
     await docRef.update({
       'readBy': FieldValue.arrayUnion([userId]),
     });
+  }
+
+  Future<bool> editMessage(
+    String colocId,
+    String messageId,
+    String newText,
+  ) async {
+    final docRef = _messagesCol(colocId).doc(messageId);
+    try {
+      await docRef.update({'text': newText, 'editedAt': Timestamp.now()});
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }

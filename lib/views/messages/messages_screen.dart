@@ -18,6 +18,24 @@ class _MessagesScreenState extends State<MessagesScreen> {
   File? _pendingAttachment;
   String? _pendingAttachmentName;
   final ScrollController _scrollController = ScrollController();
+  bool _isSending = false;
+  String? _initializedForColocId;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final auth = context.watch<AuthProvider>();
+    final colocId = auth.currentUser?.colocId;
+
+    if (colocId != null && colocId != _initializedForColocId) {
+      _initializedForColocId = colocId;
+      context.read<MessagesProvider>().init(
+        colocId,
+        currentUserId: auth.currentUser?.id,
+        currentUserName: auth.currentUser?.name,
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -65,12 +83,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
                           (msg.attachmentUrl ?? '').isNotEmpty;
 
                       // mark as read if it's not mine and I haven't read it yet
-                      if (!isMe &&
+                      if (colocId != null &&
+                          !isMe &&
                           auth.currentUser != null &&
                           !msg.readBy.contains(auth.currentUser!.id)) {
                         // fire-and-forget
                         messagesProv.markRead(
-                          colocId ?? '',
+                          colocId,
                           msg.id,
                           auth.currentUser!.id,
                         );
@@ -80,92 +99,92 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         alignment: isMe
                             ? Alignment.centerRight
                             : Alignment.centerLeft,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 6),
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 10,
-                            horizontal: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isMe
-                                ? const Color(0xFFF97316)
-                                : Colors.grey.shade200,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (!isMe)
-                                Text(
-                                  msg.senderName,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              if (msg.text.isNotEmpty) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  msg.text,
-                                  style: TextStyle(
-                                    color: isMe ? Colors.white : Colors.black87,
-                                  ),
-                                ),
-                              ],
-                              if (hasAttachment) ...[
-                                const SizedBox(height: 8),
-                                GestureDetector(
-                                  onTap: () async {
-                                    final uri = Uri.tryParse(
-                                      msg.attachmentUrl!,
-                                    );
-                                    if (uri != null &&
-                                        await canLaunchUrl(uri)) {
-                                      await launchUrl(
-                                        uri,
-                                        mode: LaunchMode.externalApplication,
-                                      );
-                                    }
-                                  },
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.attach_file,
-                                        size: 16,
-                                        color: Colors.white,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        msg.attachmentName ?? 'Pièce jointe',
-                                        style: TextStyle(
-                                          color: isMe
-                                              ? Colors.white
-                                              : Colors.blue,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 6),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
+                        child: GestureDetector(
+                          onLongPress: isMe
+                              ? () {
+                                  _showEditDialog(
+                                    context,
+                                    msg,
+                                    colocId!,
+                                    messagesProv,
+                                  );
+                                }
+                              : null,
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 10,
+                              horizontal: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isMe
+                                  ? const Color(0xFFF97316)
+                                  : Colors.grey.shade200,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (!isMe)
                                   Text(
-                                    _formatTime(msg.timestamp),
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: isMe
-                                          ? Colors.white70
-                                          : Colors.grey,
+                                    msg.senderName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  if (isMe && msg.readBy.isNotEmpty)
+                                if (msg.text.isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    msg.text,
+                                    style: TextStyle(
+                                      color: isMe
+                                          ? Colors.white
+                                          : Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                                if (hasAttachment) ...[
+                                  const SizedBox(height: 8),
+                                  GestureDetector(
+                                    onTap: () async {
+                                      final uri = Uri.tryParse(
+                                        msg.attachmentUrl!,
+                                      );
+                                      if (uri != null &&
+                                          await canLaunchUrl(uri)) {
+                                        await launchUrl(
+                                          uri,
+                                          mode: LaunchMode.externalApplication,
+                                        );
+                                      }
+                                    },
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.attach_file,
+                                          size: 16,
+                                          color: Colors.black54,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          msg.attachmentName ?? 'Pièce jointe',
+                                          style: TextStyle(
+                                            color: isMe
+                                                ? Colors.white
+                                                : Colors.blue,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 6),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
                                     Text(
-                                      msg.readBy.length == 1
-                                          ? 'Vu'
-                                          : 'Vu par ${msg.readBy.length}',
+                                      _formatTime(msg.timestamp),
                                       style: TextStyle(
                                         fontSize: 10,
                                         color: isMe
@@ -173,9 +192,36 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                             : Colors.grey,
                                       ),
                                     ),
-                                ],
-                              ),
-                            ],
+                                    if (msg.editedAt != null) ...[
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'Modifié',
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          fontStyle: FontStyle.italic,
+                                          color: isMe
+                                              ? Colors.white60
+                                              : Colors.grey,
+                                        ),
+                                      ),
+                                    ],
+                                    const SizedBox(width: 8),
+                                    if (isMe && msg.readBy.isNotEmpty)
+                                      Text(
+                                        msg.readBy.length == 1
+                                            ? 'Vu'
+                                            : 'Vu par ${msg.readBy.length}',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: isMe
+                                              ? Colors.white70
+                                              : Colors.grey,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       );
@@ -226,37 +272,155 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       backgroundColor: const Color(0xFF8B5CF6),
                     ),
                     onPressed: () async {
+                      if (_isSending) return;
                       final text = _controller.text.trim();
+                      final scaffoldMessenger = ScaffoldMessenger.of(context);
                       if ((text.isEmpty && _pendingAttachment == null) ||
-                          colocId == null) {
+                          colocId == null ||
+                          auth.currentUser == null) {
                         return;
                       }
-                      await messagesProv.sendMessage(
-                        colocId: colocId,
-                        senderId: auth.currentUser!.id,
-                        senderName: auth.currentUser!.name,
-                        text: text,
-                        attachment: _pendingAttachment,
-                      );
-                      _controller.clear();
                       setState(() {
-                        _pendingAttachment = null;
-                        _pendingAttachmentName = null;
+                        _isSending = true;
                       });
 
-                      // scroll to bottom
-                      await Future.delayed(const Duration(milliseconds: 200));
-                      _scrollController.animateTo(
-                        _scrollController.position.maxScrollExtent,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut,
-                      );
+                      try {
+                        final attachmentUploaded = await messagesProv
+                            .sendMessage(
+                              colocId: colocId,
+                              senderId: auth.currentUser!.id,
+                              senderName: auth.currentUser!.name,
+                              text: text,
+                              attachment: _pendingAttachment,
+                            );
+
+                        if (!attachmentUploaded &&
+                            messagesProv.lastSendError != null) {
+                          scaffoldMessenger.showSnackBar(
+                            SnackBar(
+                              content: Text(messagesProv.lastSendError!),
+                            ),
+                          );
+                          return;
+                        }
+
+                        _controller.clear();
+                        if (mounted) {
+                          setState(() {
+                            _pendingAttachment = null;
+                            _pendingAttachmentName = null;
+                          });
+                        }
+
+                        if (mounted && !attachmentUploaded) {
+                          final warning = messagesProv.lastAttachmentError;
+                          if (warning != null) {
+                            scaffoldMessenger.showSnackBar(
+                              SnackBar(content: Text(warning)),
+                            );
+                          }
+                        }
+
+                        // scroll to bottom
+                        await Future.delayed(const Duration(milliseconds: 200));
+                        if (_scrollController.hasClients) {
+                          _scrollController.animateTo(
+                            _scrollController.position.maxScrollExtent,
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOut,
+                          );
+                        }
+                      } catch (e) {
+                        scaffoldMessenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              messagesProv.lastSendError ??
+                                  'Impossible d\'envoyer le message.',
+                            ),
+                          ),
+                        );
+                      } finally {
+                        if (mounted) {
+                          setState(() {
+                            _isSending = false;
+                          });
+                        }
+                      }
                     },
-                    child: const Icon(Icons.send),
+                    child: _isSending
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.send),
                   ),
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditDialog(
+    BuildContext context,
+    dynamic msg,
+    String colocId,
+    MessagesProvider messagesProv,
+  ) {
+    final editController = TextEditingController(text: msg.text);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Modifier le message'),
+        content: TextField(
+          controller: editController,
+          maxLines: 3,
+          decoration: const InputDecoration(
+            hintText: 'Modifier votre message...',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF8B5CF6),
+            ),
+            onPressed: () async {
+              final newText = editController.text.trim();
+              if (newText.isEmpty) {
+                Navigator.pop(context);
+                return;
+              }
+
+              final success = await messagesProv.editMessage(
+                colocId,
+                msg.id,
+                newText,
+              );
+
+              if (mounted) {
+                Navigator.pop(context);
+                if (!success) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        messagesProv.lastSendError ??
+                            'Erreur lors de la modification',
+                      ),
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Modifier'),
           ),
         ],
       ),
