@@ -163,11 +163,13 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
+                        /*
                         child: const Icon(
                           Icons.arrow_back_ios_new,
                           color: Colors.white,
                           size: 18,
                         ),
+                        */
                       ),
                     ),
                     const Expanded(

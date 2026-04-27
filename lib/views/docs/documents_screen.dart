@@ -163,10 +163,11 @@ class DocumentsScreenState extends State<DocumentsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      /*
                       _buildHeaderButton(
                         Icons.arrow_back_ios_new,
                         () => Navigator.pop(context),
-                      ),
+                      ),*/
                       Column(
                         children: [
                           const Text(
@@ -184,13 +185,6 @@ class DocumentsScreenState extends State<DocumentsScreen> {
                               fontSize: 13,
                             ),
                           ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          _buildHeaderButton(Icons.search, () {}),
-                          const SizedBox(width: 8),
-                          _buildHeaderButton(Icons.list, () {}),
                         ],
                       ),
                     ],

@@ -61,27 +61,6 @@ class _TasksScreenState extends State<TasksScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    InkWell(
-                      onTap: () {
-                        // Switch tab back to Accueil
-                        // Rather than popping, maybe just jump if it's within the shell space...
-                        // But since it's a tab, let's assume we can notify up or just do nothing if deeply nested.
-                        Navigator.maybePop(context);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
                     const Text(
                       'Tâches ménagères',
                       style: TextStyle(

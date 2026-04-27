@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 
 import '../../controllers/events_controller.dart';
+import '../../controllers/colocation_controller.dart';
 import '../../models/event_model.dart';
 
 class CalendarScreen extends StatefulWidget {
@@ -88,15 +89,57 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final upcomingEvents = _getUpcomingEvents(events);
     final selectedEvents = eventMap[_normalizeDate(_selectedDate)] ?? [];
 
+    final colocProvider = context.watch<ColocationProvider>();
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FF),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black87),
-        title: const Text(
-          'Calendrier',
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(70),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [const Color(0xFF8B5CF6), const Color(0xFF6D28D9)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  // Title and coloc info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Calendrier',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  // No action buttons for calendar header — keep it simple
+                ],
+              ),
+            ),
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -195,6 +238,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          /*
           Text(
             '${_monthNames[_focusedDate.month - 1]} ${_focusedDate.year}',
             style: const TextStyle(
@@ -203,7 +247,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 12),*/
           Row(
             children: [
               _buildToggleButton('Mois', _showMonthView),
