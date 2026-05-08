@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/message_model.dart';
 import '../services/messages_service.dart';
 import '../services/file_service.dart';
+import 'notifications_controller.dart';
 import 'dart:io';
 
 class MessagesProvider with ChangeNotifier {
@@ -13,13 +14,21 @@ class MessagesProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _lastAttachmentError;
   String? _lastSendError;
+  int _previousMessageCount = 0;
+  String? _currentUserId;
+  NotificationsProvider? _notificationsProvider;
 
   List<MessageModel> get messages => _messages;
   bool get isLoading => _isLoading;
   String? get lastAttachmentError => _lastAttachmentError;
   String? get lastSendError => _lastSendError;
 
+  void setNotificationsProvider(NotificationsProvider provider) {
+    _notificationsProvider = provider;
+  }
+
   void init(String colocId, {String? currentUserId, String? currentUserName}) {
+    _currentUserId = currentUserId;
     _sub?.cancel();
     _isLoading = true;
     notifyListeners();
@@ -28,6 +37,29 @@ class MessagesProvider with ChangeNotifier {
         .getMessagesStream(colocId)
         .listen(
           (data) async {
+            // Check for new messages and notify
+            if (_messages.isNotEmpty &&
+                data.length > _previousMessageCount &&
+                _notificationsProvider != null &&
+                currentUserId != null) {
+              // Get the new messages
+              final newMessages = data.sublist(_previousMessageCount);
+              for (final msg in newMessages.reversed) {
+                // Only notify if message is from someone else
+                if (msg.senderId != currentUserId) {
+                  await _notificationsProvider!.addMessageNotification(
+                    senderName: msg.senderName,
+                    messagePreview: msg.text.isNotEmpty
+                        ? msg.text
+                        : '📎 Pièce jointe',
+                    actionUrl: '/messages',
+                    messageId: msg.id,
+                  );
+                }
+              }
+            }
+
+            _previousMessageCount = data.length;
             _messages = data;
             _isLoading = false;
             notifyListeners();

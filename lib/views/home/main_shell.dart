@@ -6,6 +6,8 @@ import '../../controllers/tasks_controller.dart';
 import '../../controllers/expenses_controller.dart';
 import '../../controllers/events_controller.dart';
 import '../../controllers/messages_controller.dart';
+import '../../controllers/notifications_controller.dart';
+import '../../services/notifications_service.dart';
 import 'dashboard_screen.dart';
 import '../tasks/tasks_screen.dart';
 import '../tasks/add_task_screen.dart';
@@ -13,6 +15,7 @@ import '../docs/documents_screen.dart';
 import '../expenses/add_expense_screen.dart';
 import '../calendar/calendar_screen.dart';
 import '../calendar/add_event_screen.dart';
+import '../notifications/notifications_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -29,15 +32,59 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
+
+    // Set up deep linking for notification taps
+    NotificationsService.onNotificationTapped = (actionUrl) {
+      if (actionUrl != null) {
+        if (actionUrl == '/messages') {
+          setState(() => _currentIndex = 0);
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const DashboardScreen()),
+          );
+        } else if (actionUrl == '/expenses') {
+          setState(() => _currentIndex = 0);
+        } else if (actionUrl == '/tasks') {
+          setState(() => _currentIndex = 1);
+        } else if (actionUrl == '/calendar') {
+          setState(() => _currentIndex = 2);
+        } else if (actionUrl == '/notifications') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+          );
+        }
+      }
+    };
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = context.read<AuthProvider>();
       if (auth.currentUser?.colocId != null) {
         final colocId = auth.currentUser!.colocId!;
+        final userId = auth.currentUser!.id;
         context.read<ColocationProvider>().loadColocation(colocId);
         context.read<TasksProvider>().loadTasks(colocId);
-        context.read<ExpensesProvider>().init(colocId);
+
+        final notificationsProvider = context.read<NotificationsProvider>();
+
+        // Initialize Expenses with notifications
+        final expensesProvider = context.read<ExpensesProvider>();
+        expensesProvider.setNotificationsProvider(notificationsProvider);
+        expensesProvider.setCurrentUserId(userId);
+        expensesProvider.init(colocId);
+
+        // Initialize Tasks with notifications
+        final tasksProvider = context.read<TasksProvider>();
+        tasksProvider.setNotificationsProvider(notificationsProvider);
+        tasksProvider.setCurrentUserId(userId);
+
+        // Initialize Events with notifications
         context.read<EventsProvider>().init(colocId);
-        context.read<MessagesProvider>().init(
+
+        // Initialize Messages with notifications
+        final messagesProvider = context.read<MessagesProvider>();
+        messagesProvider.setNotificationsProvider(notificationsProvider);
+        messagesProvider.init(
           colocId,
           currentUserId: auth.currentUser!.id,
           currentUserName: auth.currentUser!.name,

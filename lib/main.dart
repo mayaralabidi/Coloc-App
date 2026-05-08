@@ -10,6 +10,8 @@ import 'controllers/colocation_controller.dart';
 import 'controllers/document_controller.dart';
 import 'controllers/events_controller.dart';
 import 'controllers/messages_controller.dart';
+import 'controllers/notifications_controller.dart';
+import 'services/notifications_service.dart';
 import 'views/home/splash_screen.dart';
 import 'views/home/main_shell.dart';
 import 'views/auth/coloc_setup_screen.dart';
@@ -22,6 +24,7 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   ); // Uncomment after running flutterfire configure
+  await NotificationsService.initialize();
   runApp(
     MultiProvider(
       providers: [
@@ -32,6 +35,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => DocumentProvider()),
         ChangeNotifierProvider(create: (_) => MessagesProvider()),
         ChangeNotifierProvider(create: (_) => EventsProvider()),
+        ChangeNotifierProvider(create: (_) => NotificationsProvider()),
       ],
       child: const ColocApp(),
     ),

@@ -3,15 +3,27 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/task_model.dart';
 import '../services/task_service.dart';
+import 'notifications_controller.dart';
 
 class TasksProvider with ChangeNotifier {
   final TaskService _taskService = TaskService();
   List<TaskModel> _tasks = [];
   bool _isLoading = false;
   StreamSubscription<List<TaskModel>>? _tasksSubscription;
+  int _previousTaskCount = 0;
+  String? _currentUserId;
+  NotificationsProvider? _notificationsProvider;
 
   List<TaskModel> get tasks => _tasks;
   bool get isLoading => _isLoading;
+
+  void setNotificationsProvider(NotificationsProvider provider) {
+    _notificationsProvider = provider;
+  }
+
+  void setCurrentUserId(String userId) {
+    _currentUserId = userId;
+  }
 
   Future<void> loadTasks(String colocId) async {
     if (colocId.isEmpty) return;
@@ -22,12 +34,38 @@ class TasksProvider with ChangeNotifier {
     try {
       _tasksSubscription?.cancel();
       _tasks = await _taskService.fetchTasks(colocId);
-      _tasksSubscription = _taskService.getTasksStream(colocId).listen((tasks) {
-        _tasks = tasks;
-        notifyListeners();
-      }, onError: (error) {
-        debugPrint('Error in tasks stream: $error');
-      });
+      _tasksSubscription = _taskService
+          .getTasksStream(colocId)
+          .listen(
+            (tasks) async {
+              // Check for new tasks and notify
+              if (_tasks.isNotEmpty &&
+                  tasks.length > _previousTaskCount &&
+                  _notificationsProvider != null &&
+                  _currentUserId != null) {
+                // Get the new tasks
+                final newTasks = tasks.sublist(_previousTaskCount);
+                for (final task in newTasks.reversed) {
+                  // Only notify if task is assigned to current user
+                  if (task.assignedToId == _currentUserId) {
+                    await _notificationsProvider!.addTaskAssignedNotification(
+                      taskTitle: task.title,
+                      assignedBy: 'Colocation',
+                      actionUrl: '/tasks',
+                      taskId: task.id,
+                    );
+                  }
+                }
+              }
+
+              _previousTaskCount = tasks.length;
+              _tasks = tasks;
+              notifyListeners();
+            },
+            onError: (error) {
+              debugPrint('Error in tasks stream: $error');
+            },
+          );
     } catch (e) {
       debugPrint('Error loading tasks: $e');
     } finally {

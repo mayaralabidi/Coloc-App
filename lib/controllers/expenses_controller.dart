@@ -2,15 +2,27 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/expense_model.dart';
 import '../services/expense_service.dart';
+import 'notifications_controller.dart';
 
 class ExpensesProvider with ChangeNotifier {
   final ExpenseService _expenseService = ExpenseService();
   List<ExpenseModel> _expenses = [];
   bool _isLoading = false;
   StreamSubscription? _expensesSub;
+  int _previousExpenseCount = 0;
+  String? _currentUserId;
+  NotificationsProvider? _notificationsProvider;
 
   List<ExpenseModel> get expenses => _expenses;
   bool get isLoading => _isLoading;
+
+  void setNotificationsProvider(NotificationsProvider provider) {
+    _notificationsProvider = provider;
+  }
+
+  void setCurrentUserId(String userId) {
+    _currentUserId = userId;
+  }
 
   // ── Initialization ──────────────────────────────────────────────────────
   void init(String? colocId) {
@@ -24,14 +36,41 @@ class ExpensesProvider with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _expensesSub = _expenseService.getExpensesStream(colocId).listen((data) {
-      _expenses = data;
-      _isLoading = false;
-      notifyListeners();
-    }, onError: (err) {
-      _isLoading = false;
-      notifyListeners();
-    });
+    _expensesSub = _expenseService
+        .getExpensesStream(colocId)
+        .listen(
+          (data) async {
+            // Check for new expenses and notify
+            if (_expenses.isNotEmpty &&
+                data.length > _previousExpenseCount &&
+                _notificationsProvider != null &&
+                _currentUserId != null) {
+              // Get the new expenses
+              final newExpenses = data.sublist(_previousExpenseCount);
+              for (final exp in newExpenses.reversed) {
+                // Only notify if expense is from someone else
+                if (exp.paidById != _currentUserId) {
+                  await _notificationsProvider!.addExpenseNotification(
+                    expenseTitle: exp.title,
+                    amount: exp.amount.toStringAsFixed(2),
+                    paidBy: exp.paidById, // In a real app, get the user's name
+                    actionUrl: '/expenses',
+                    expenseId: exp.id,
+                  );
+                }
+              }
+            }
+
+            _previousExpenseCount = data.length;
+            _expenses = data;
+            _isLoading = false;
+            notifyListeners();
+          },
+          onError: (err) {
+            _isLoading = false;
+            notifyListeners();
+          },
+        );
   }
 
   @override
@@ -56,7 +95,9 @@ class ExpensesProvider with ChangeNotifier {
       title: 'Remboursement',
       amount: amount,
       paidById: fromId,
-      splitWithIds: [toId], // Re-using splitWithIds to indicate who is being repaid
+      splitWithIds: [
+        toId,
+      ], // Re-using splitWithIds to indicate who is being repaid
       date: DateTime.now(),
       category: 'Repayment',
       colocId: colocId,
