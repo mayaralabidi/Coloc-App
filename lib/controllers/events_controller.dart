@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/event_model.dart';
 import '../services/event_service.dart';
+import '../services/event_notifications_service.dart';
 
 class EventsProvider with ChangeNotifier {
   final EventService _eventService = EventService();
@@ -98,6 +99,8 @@ class EventsProvider with ChangeNotifier {
   }
 
   Future<void> deleteEvent(String colocId, String eventId) async {
+    // Cancel scheduled reminders before deleting the event
+    await EventNotificationsService.cancelEventReminders(eventId);
     await _eventService.deleteEvent(colocId, eventId);
   }
 
@@ -111,14 +114,17 @@ class EventsProvider with ChangeNotifier {
     }).toList();
   }
 
-  // ── Reminder scheduling (stub) ─────────────────────────────────────────
+  // ── Reminder scheduling ───────────────────────────────────────────────
   void _scheduleReminder(EventModel event) {
-    // NOTE: Local notification scheduling requires platform setup and
-    // a dependency like `flutter_local_notifications`.
-    // This is a stub so callers can be implemented and tested without
-    // adding native setup at this stage.
-    debugPrint(
-      'Reminder scheduled for event ${event.id} at ${event.date.toIso8601String()}',
-    );
+    // Schedule event reminders (30 min before and 1 day before)
+    EventNotificationsService.scheduleEventReminders(event)
+        .then((_) {
+          debugPrint(
+            'Event reminders scheduled for ${event.title} on ${event.date.toIso8601String()}',
+          );
+        })
+        .catchError((e) {
+          debugPrint('Failed to schedule event reminders: $e');
+        });
   }
 }
